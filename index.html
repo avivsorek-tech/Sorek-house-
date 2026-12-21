@@ -296,6 +296,7 @@ const LEVELS=[[0,'מתחיל/ה'],[60,'עוזר/ת'],[150,'מסודר/ת'],[300,
 const FREQ=[[1,'כל יום'],[2,'כל יומיים'],[3,'כל 3 ימים'],[7,'פעם בשבוע']];
 
 let S={members:{},chores:{},done:{},config:{},profiles:{},thanks:{},swaps:{},pending:{}}, owner=false, parentOn=false;
+let ptrDown=false;
 let camHash='', tab='today', me='', api=null, live=false, pendingRender=false, camChore=null, camFile=null, delArm='';
 try{me=localStorage.getItem('chores.me')||'';parentOn=localStorage.getItem('chores.parent')==='1'}catch(e){}
 /* settings are open to everyone until a parent code is set; after that only in parent mode */
@@ -467,10 +468,14 @@ function celebrate(){
 function note(t){const n=$('#note');n.hidden=!t;n.textContent=t||''}
 
 /* ---------- rendering ---------- */
+const ADD_IDS=['newM','newC','newCF','newCP','newP','newPP'];
 function render(){
   memo={};
   const a=document.activeElement;
-  if(a&&a.closest&&a.closest('#main')&&/INPUT|SELECT/.test(a.tagName)){pendingRender=true;return}
+  /* never rebuild the screen while a finger or mouse is pressing a button, or that tap would be lost */
+  if(ptrDown){pendingRender=true;return}
+  /* while someone edits an existing item, wait; the "add" boxes are kept across a refresh instead (see below) */
+  if(a&&a.closest&&a.closest('#main')&&/INPUT|SELECT/.test(a.tagName)&&!ADD_IDS.includes(a.id)){pendingRender=true;return}
   pendingRender=false;
   $('#date').textContent=new Date().toLocaleDateString('he-IL',{weekday:'long',day:'numeric',month:'long'});
   syncOwner();
@@ -492,7 +497,11 @@ function render(){
   $('#hero').innerHTML=h;
   const main=$('#main');
   if(!live&&!members().length&&!chores().length){main.innerHTML='<p class="small">טוען את מטלות הבית…</p>';return}
+  const keep={};ADD_IDS.forEach(id=>{const el=document.getElementById(id);if(el)keep[id]=el.value});
+  const fid=a&&ADD_IDS.includes(a.id)?a.id:'';
   main.innerHTML=tab==='board'?boardView():tab==='settings'?settingsView():todayView();
+  Object.entries(keep).forEach(([id,v])=>{const el=document.getElementById(id);if(el)el.value=v});
+  if(fid)document.getElementById(fid)?.focus();
 }
 
 const ICONS=[
@@ -807,7 +816,6 @@ $('#pick').addEventListener('click',e=>{
 document.addEventListener('click',e=>{
   const t=e.target.closest('button'); if(!t)return;
   /* on iPhone a tapped button doesn't take focus, so the text box keeps it and the list would not refresh */
-  if(/^add[MCP]$/.test(t.id))document.activeElement?.blur?.();
   if(t.dataset.tab){tab=t.dataset.tab;delArm='';render();scrollTo({top:0});return}
   if(t.dataset.copycode){copyText(fam,t);return}
   if(t.dataset.bell){enablePush();return}
@@ -815,7 +823,7 @@ document.addEventListener('click',e=>{
   if(t.dataset.resetpin&&owner){askThen('למחוק את קוד ההורה הנוכחי ולבחור חדש?',()=>{api.del('config','admin');setTimeout(()=>$('#parentBtn').click(),100)});return}
   if(t.dataset.done){tapDone(t.dataset.done);return}
   if(t.dataset.pok&&owner){const k=t.dataset.pok,q=S.pending[k];if(!q)return;if(!S.done[k]&&q.rec)api.set('done',k,{...q.rec,at:Date.now()});api.del('pending',k);pop(q.rec?.p|0,'אושר ל'+(mem(q.by)?.name||''));return}
-  if(t.dataset.pno&&owner){const k=t.dataset.pno,q=S.pending[k];if(!q)return;const why=(prompt('מה חסר? (לא חובה)')||'').trim().slice(0,80);api.set('pending',k,{c:q.c,by:q.by,at:q.at,no:true,why});return}
+  if(t.dataset.pno&&owner){const k=t.dataset.pno,q=S.pending[k];if(!q)return;const why=(prompt('מה חסר? (לא חובה)')||'').trim().slice(0,80);api.set('pending',k,{c:q.c,by:q.by,at:q.at,no:true,why,rec:{h:q.rec?.h||''}});return}
   if(t.dataset.thx){const k=t.dataset.thx,d=S.done[k];if(!d||!me||d.by===me)return;api.set('thanks',k+'~'+me,{k,to:d.by,from:me,d:today(),at:Date.now()});pop(1,'תודה נשלחה ל'+(mem(d.by)?.name||''));return}
   if(t.dataset.swap){openSwap(t.dataset.swap);return}
   if(t.dataset.swapto){const c={id:swapC,...S.chores[swapC]};if(!S.chores[swapC])return;const p=period(c);api.set('swaps',doneKey(c,p),{k:doneKey(c,p),c:c.id,d:p.start,from:me,to:t.dataset.swapto,st:'p',at:Date.now()});$('#swapS').hidden=true;return}
@@ -841,11 +849,15 @@ document.addEventListener('change',e=>{
   if(el.dataset.cf){const c=S.chores[el.dataset.id];if(!c)return;const f=el.dataset.cf;let v=f==='photo'?el.checked:f==='freq'||f==='pts'?Math.max(1,+el.value||1):el.value.trim();if(f==='name'&&!v)return;api.set('chores',el.dataset.id,{...c,[f]:v});return}
   if(el.dataset.pf){const l=prizes().map(p=>({...p}));const i=+el.dataset.i;if(!l[i])return;l[i][el.dataset.pf]=el.dataset.pf==='pts'?Math.max(1,+el.value||1):el.value.trim();api.set('config','prizes',{...(S.config.prizes||{}),list:l});return}
 });
-document.addEventListener('focusout',()=>{setTimeout(()=>{if(pendingRender)render()},50)});
+/* a refresh that waited for typing to end must not run between pressing and releasing a button, or the click is lost */
+document.addEventListener('pointerdown',()=>{ptrDown=true},true);
+document.addEventListener('pointerup',()=>{ptrDown=false;setTimeout(()=>{if(pendingRender&&!document.activeElement?.closest?.('#main input,#main select'))render()},30)},true);
+document.addEventListener('pointercancel',()=>{ptrDown=false},true);
+document.addEventListener('focusout',()=>{setTimeout(()=>{if(pendingRender&&!ptrDown)render()},50)});
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 
 /* Enter in an "add" box adds, like pressing its button */
-document.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.isComposing)return;const m={newM:'addM',newC:'addC',newCP:'addC',newP:'addP',newPP:'addP'}[e.target.id];if(!m)return;e.preventDefault();const b=document.getElementById(m);b&&b.click();setTimeout(()=>{const i=document.getElementById(e.target.id==='newCP'?'newC':e.target.id==='newPP'?'newP':e.target.id);i&&i.focus()},50)});
+document.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.isComposing)return;const m={newM:'addM',newC:'addC',newCP:'addC',newP:'addP',newPP:'addP'}[e.target.id];if(!m)return;e.preventDefault();const b=document.getElementById(m);b&&b.click();const i=document.getElementById(e.target.id==='newCP'?'newC':e.target.id==='newPP'?'newP':e.target.id);i&&i.focus()});
 
 /* first open in the browser: ask to add the app to the home screen */
 function showWelcome(){
@@ -924,11 +936,12 @@ async function moveToHome(F,db){
   if(!HOME||!old||old===HOME)return;
   try{
     const colls=['members','chores','done','config','profiles','thanks','swaps','pending','subs'];
-    const homeM=await F.getDocs(F.collection(F.doc(db,'families',HOME),'members'));
+    /* ask the server, not this phone's copy: an old copy could look empty and old data would overwrite the home */
+    const homeM=await F.getDocsFromServer(F.collection(F.doc(db,'families',HOME),'members'));
     if(homeM.empty){
-      const oldM=await F.getDocs(F.collection(F.doc(db,'families',old),'members'));
+      const oldM=await F.getDocsFromServer(F.collection(F.doc(db,'families',old),'members'));
       if(!oldM.empty){note('מעביר את הבית…');await Promise.all(colls.map(async c=>{
-        const snap=await F.getDocs(F.collection(F.doc(db,'families',old),c));
+        const snap=await F.getDocsFromServer(F.collection(F.doc(db,'families',old),c));
         await Promise.all(snap.docs.map(d=>F.setDoc(F.doc(db,'families',HOME,c,d.id),d.data())));
       }));note('')}
     }
@@ -941,8 +954,8 @@ async function loadFirebase(cfg){
   const [A,F,Au]=await Promise.all([import(u('app')),import(u('firestore')),import(u('auth'))]);
   const app=A.initializeApp(cfg);
   let db;
-  try{db=F.initializeFirestore(app,{ignoreUndefinedProperties:true,localCache:F.persistentLocalCache({tabManager:F.persistentMultipleTabManager()})})}
-  catch(e){db=F.initializeFirestore(app,{ignoreUndefinedProperties:true})}
+  /* no copy on the phone: a reopened app could wait several seconds for an old copy to let go before it got updates */
+  db=F.initializeFirestore(app,{ignoreUndefinedProperties:true});
   const auth=Au.getAuth(app);
   await auth.authStateReady();
   return fb={F,db,auth,Au};
@@ -961,7 +974,10 @@ async function connect(){
   const got={}, colls=['members','chores','done','config','profiles','thanks','swaps','pending','subs'];
   const timer=setTimeout(()=>{if(!live&&!chores().length)note('הנתונים עדיין לא נטענו. בדקו את החיבור לאינטרנט.')},10000);
   const fail=e=>{note(e?.code==='permission-denied'?'אין הרשאה לשמור. בדקו את קוד הבית.':e?.code==='resource-exhausted'?'המקום לשמירה נגמר.':'השמירה נכשלה. נסו שוב.')};
-  api={set:(c,id,d)=>F.setDoc(F.doc(root,c,id),d).catch(fail),del:(c,id)=>F.deleteDoc(F.doc(root,c,id)).catch(fail)};
+  /* update the screen's copy at once too, so quick changes in a row build on each other */
+  /* settings fields are merged, so two quick edits of the same person or chore don't undo each other */
+  const MERGE=['members','chores','profiles'];
+  api={set:(c,id,d)=>{S[c]={...S[c],[id]:MERGE.includes(c)?{...(S[c]?.[id]||{}),...d}:d};F.setDoc(F.doc(root,c,id),d,MERGE.includes(c)?{merge:true}:{}).catch(fail)},del:(c,id)=>{const o={...S[c]};delete o[id];S[c]=o;F.deleteDoc(F.doc(root,c,id)).catch(fail)}};
   /* metadata changes too: an empty family's first answer from the server changes no data, only fromCache */
   colls.forEach(c=>unsubs.push(F.onSnapshot(F.collection(root,c),{includeMetadataChanges:true},snap=>{
     const o={}; snap.docs.forEach(d=>{o[d.id]=d.data()}); S[c]=o;
@@ -976,7 +992,17 @@ async function connect(){
 
 window.choresLogic={members,chores,period,doneKey,turnOf,mem,state:()=>S};
 drawParent(); render(); connect(); showWelcome();
-if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{});
+/* a new version of the site replaces the running one by itself: the app checks each time it comes back to the screen */
+{
+  const ver=()=>fetch('index.html',{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>t.length+':'+t.slice(-400)).catch(()=>'');
+  let mine='';ver().then(v=>{mine=v});
+  document.addEventListener('visibilitychange',async()=>{
+    if(document.hidden||!mine)return;
+    const v=await ver();
+    if(v&&v!==mine&&!document.querySelector('.overlay:not([hidden])')&&!document.activeElement?.closest?.('#main input,#main select'))location.reload();
+  });
+}
 setInterval(()=>{if(!document.hidden)render()},60000);
 }
 </script>
