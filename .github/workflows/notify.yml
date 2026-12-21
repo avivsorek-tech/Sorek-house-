@@ -6,6 +6,9 @@ on:
 concurrency:
   group: notify
   cancel-in-progress: false
+permissions:
+  contents: read
+  actions: write
 jobs:
   notify:
     runs-on: ubuntu-latest
@@ -25,3 +28,13 @@ jobs:
         working-directory: notify
       - run: node notify.mjs
         working-directory: notify
+      # GitHub pauses scheduled runs after 60 days without changes in the repository.
+      # Re-enabling the workflow once a week keeps the notifications running.
+      - name: Keep the schedule alive
+        if: github.event_name == 'schedule'
+        run: |
+          if [ $(( ${{ github.run_number }} % 1000 )) -eq 0 ]; then
+            gh api -X PUT repos/${{ github.repository }}/actions/workflows/notify.yml/enable
+          fi
+        env:
+          GH_TOKEN: ${{ github.token }}
