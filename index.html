@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>מטלות הבית</title>
+<meta name="claude:search" content="אפליקציה משפחתית לחלוקת מטלות הבית בעברית. כל אחד בוחר את שמו, רואה את המטלות של היום ואת התור המוצע לו, מסמן מה עשה וצובר נקודות, רצף ימים ורמות. יש טבלת ניקוד עם פרסים כל חודשיים, ואישור תמונה על ידי Claude למטלות שדורשות צילום. נראית כמו לוח מטלות צבעוני עם כרטיסים וטבלת אלופים.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;
+--bg:#0a0e15;--card:#141a24;--card2:#1b2330;--ink:#f2f5fa;--mute:#98a3b5;--line:#263041;--track:#222c3b;
+--acc:#ff4fd8;--acc2:#38e8ff;--lime:#b6ff3b;--gold:#ffd23f;--soft:#1b2330;--sh:rgba(0,0,0,.45);--hot:var(--acc)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(1200px 600px at 80% -10%,#0c3a4a 0,transparent 60%),radial-gradient(900px 500px at -10% 30%,#3a1530 0,transparent 55%),var(--bg);background-attachment:fixed;color:var(--ink);font:500 16px/1.5 Rubik,system-ui,"Segoe UI",Arial,sans-serif;overflow-x:clip;padding-bottom:120px;min-height:100vh}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+b,strong{font-weight:700}
+:focus-visible{outline:3px solid var(--acc2);outline-offset:3px}
+.wrap{max-width:760px;margin-inline:auto;padding-inline:16px}
+header{padding:16px 0 0}
+.toprow{display:flex;justify-content:space-between;align-items:center;gap:10px}
+h1{font-size:clamp(32px,8vw,46px);line-height:1.05;margin:0;font-weight:800;background:linear-gradient(90deg,var(--acc2),var(--acc));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{margin:4px 0 0;font-size:15px;color:var(--mute)}
+.meBtn{display:flex;align-items:center;gap:8px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:5px 14px 5px 5px;min-height:46px;font-weight:700;flex:none}
+.av{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;flex:none;background:var(--m,#555);box-shadow:0 0 0 2px rgba(255,255,255,.15),0 0 14px color-mix(in srgb,var(--m,#555) 70%,transparent);font-size:20px}
+.hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:12px;margin-top:18px;padding-bottom:6px}
+.ring,.stat,.lvl{background:linear-gradient(160deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:24px}
+.ring{grid-row:span 2;display:grid;place-items:center;padding:14px 10px;text-align:center;position:relative}
+.ring svg{width:min(100%,180px);height:auto;transform:rotate(-90deg);filter:drop-shadow(0 0 10px rgba(255,79,216,.45))}
+.ring .wrapR{display:grid}.ring .wrapR>*{grid-area:1/1}
+.ring .in{display:grid;place-items:center;align-content:center}
+.ring .big{font-size:44px;font-weight:800;line-height:1}
+.ring .lab{font-size:13px;color:var(--mute);margin-top:4px;font-weight:700}
+.ring p{margin:6px 0 0;font-size:14px;color:var(--mute)}
+.stat{padding:14px 16px;display:grid;align-content:center}
+.stat b{display:flex;align-items:center;gap:6px;font-size:34px;line-height:1.05;font-weight:800;color:var(--acc2);text-shadow:0 0 16px rgba(56,232,255,.45)}
+.stat span{font-size:13px;color:var(--mute);font-weight:500}
+.stat.fire b{color:#ff8a3d;text-shadow:0 0 16px rgba(255,138,61,.5)}
+.stat.fire b svg{width:.75em;height:.75em}
+.stat.fire.on{background:linear-gradient(160deg,#ff8a3d,#ff3d8b);border-color:transparent;box-shadow:0 0 24px rgba(255,80,120,.45)}.stat.fire.on b,.stat.fire.on span{color:#fff}
+.stat.fire.on b svg{animation:flick 1s ease-in-out infinite alternate}
+@keyframes flick{from{transform:scale(1) rotate(-6deg)}to{transform:scale(1.2) rotate(6deg)}}
+.lvl{grid-column:1/-1;padding:12px 18px;display:grid;gap:6px}
+.lvl .row{justify-content:space-between}
+.bar{height:12px;background:var(--track);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--m,var(--acc));border-radius:99px;box-shadow:0 0 12px color-mix(in srgb,var(--m,var(--acc)) 70%,transparent)}
+.lvl .bar i{background:linear-gradient(90deg,var(--acc2),var(--acc))}
+nav{position:fixed;bottom:12px;inset-inline:12px;max-width:520px;margin-inline:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:rgba(20,26,36,.88);backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:28px;padding:8px;z-index:10;box-shadow:0 12px 30px var(--sh)}
+nav button[hidden]{display:none}
+nav button{border:0;background:transparent;display:grid;justify-items:center;gap:2px;padding:8px 4px;min-height:56px;font-size:13px;font-weight:700;color:var(--mute);border-radius:20px}
+nav button svg{width:24px;height:24px}
+nav button[aria-selected=true]{background:linear-gradient(135deg,var(--acc),#ff8a3d);color:#fff;box-shadow:0 0 18px rgba(255,79,216,.45)}
+.note{background:var(--soft);border:1px solid var(--line);border-radius:18px;padding:12px 16px;margin-top:14px;font-size:15px}
+main{padding-top:6px}
+h2{font-size:23px;font-weight:800;margin:26px 0 12px;line-height:1.25}
+.small{font-size:14px;color:var(--mute);font-weight:400}
+.list{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.task{display:grid;grid-template-columns:56px minmax(0,1fr) 54px;gap:12px;align-items:center;padding:12px;background:linear-gradient(160deg,var(--card2),var(--card));border-radius:22px;border:1px solid var(--line);transition:transform .15s}
+.task.mine{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc),0 0 22px rgba(255,79,216,.3)}
+.ico{width:56px;height:56px;border-radius:18px;display:grid;place-items:center;background:var(--c);box-shadow:0 0 18px color-mix(in srgb,var(--c) 60%,transparent)}
+.ico svg{width:32px;height:32px}
+.task.done .ico{filter:grayscale(.9);opacity:.45;box-shadow:none}
+.tn{font-weight:700;font-size:18px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
+.tn .pp{font-size:13px;font-weight:800;color:#0a0e15;background:var(--c);padding:2px 9px;border-radius:99px}
+.task.done .tn{color:var(--mute)}.task.done .nm{text-decoration:line-through;text-decoration-thickness:2px}
+.task.done .tn .pp{background:var(--lime)}
+.meta{display:flex;flex-wrap:wrap;gap:2px 10px;font-size:13px;color:var(--mute);align-items:center;margin-top:2px;font-weight:400}
+.tick{width:54px;height:54px;border-radius:18px;border:2px solid var(--line);background:#0d121a;display:grid;place-items:center;padding:0}
+.tick:active{transform:scale(.92)}
+.tick svg{width:28px;height:28px;opacity:0}
+.task:not(.done) .tick:hover{border-color:var(--lime)}
+.task.done .tick{background:var(--lime);border-color:var(--lime);box-shadow:0 0 18px rgba(182,255,59,.55)}
+.task.done .tick svg{opacity:1}.task.done .tick svg path{stroke:#0a0e15}
+.pts{display:none}
+.chip{display:inline-flex;align-items:center;gap:5px;color:var(--ink);font-weight:500}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--m,#999);flex:none;box-shadow:0 0 8px var(--m,#999)}
+.cam{display:inline-flex;gap:4px;align-items:center;color:var(--acc2);font-weight:700}
+.cam svg{width:15px;height:15px}
+.board{background:linear-gradient(160deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:22px;padding:6px 18px 12px}
+.rank{display:grid;grid-template-columns:30px 38px minmax(0,1fr) auto;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.rank:last-child{border:0}
+.rank .n{font-size:15px;font-weight:800;text-align:center;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--track)}
+.rank:nth-child(1) .n{background:var(--gold);color:#3a2a00;box-shadow:0 0 14px rgba(255,210,63,.6)}.rank:nth-child(2) .n{background:#cfd6e6;color:#2a3040}.rank:nth-child(3) .n{background:#f0a875;color:#4a2208}
+.rank b{font-size:26px;font-weight:800;color:var(--acc2);text-shadow:0 0 12px rgba(56,232,255,.4)}
+.rank .bar{height:8px;margin-top:6px}
+.flame{display:inline-flex;align-items:center;gap:2px;color:#ff8a3d;font-weight:800}
+.flame svg{width:16px;height:16px}
+.feed li{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
+.feed li:last-child{border:0}
+.prize{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;padding:12px 0;border-bottom:1px solid var(--line)}
+.prize:last-child{border:0}
+.prize .bar{grid-column:1/-1;height:8px}
+.btn{border:0;border-radius:16px;padding:10px 20px;min-height:46px;font-weight:800;background:linear-gradient(135deg,var(--acc),#ff8a3d);color:#fff;box-shadow:0 0 16px rgba(255,79,216,.35)}
+.btn:active{transform:scale(.96)}
+.btn.ghost{background:var(--card);color:var(--ink);border:1px solid var(--line);box-shadow:none}
+.btn.hot{background:linear-gradient(135deg,var(--acc),#ff8a3d);color:#fff}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.set{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:6px 18px;margin-bottom:14px}
+.set>.row{padding:12px 0;border-bottom:1px solid var(--line)}
+.set>.row:last-child{border:0}
+input[type=text],input[type=number],select{font-size:16px;font-weight:500;padding:9px 14px;border-radius:14px;border:1px solid var(--line);background:#0d121a;min-height:46px}
+input[type=color]{width:42px;height:42px;border:0;padding:0;background:none}
+input[type=checkbox]{accent-color:var(--acc);width:22px;height:22px}
+input.w{flex:1 1 160px}
+input.n{width:80px}
+.overlay{position:fixed;inset:0;background:rgba(3,6,10,.72);backdrop-filter:blur(6px);display:grid;place-items:center;padding:16px;z-index:20}
+.overlay[hidden]{display:none}
+.sheet{background:linear-gradient(160deg,var(--card2),var(--bg));border:1px solid var(--line);color:var(--ink);border-radius:28px;padding:24px;width:min(460px,100%);max-height:90vh;overflow:auto;box-shadow:0 0 40px rgba(56,232,255,.18)}
+.sheet h3{font-size:28px;font-weight:800;margin:0 0 6px;line-height:1.15}
+.pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:12px;margin-top:16px}
+.pick button{display:flex;flex-direction:column;align-items:center;gap:8px;padding:16px 8px;border-radius:20px;border:1px solid var(--line);background:var(--card);font-weight:700}
+.pick button.sel{border-color:var(--acc);box-shadow:0 0 16px rgba(255,79,216,.35)}
+.pick .av{width:54px;height:54px;font-size:26px}
+.photo{width:100%;border-radius:18px;margin-top:14px;max-height:260px;object-fit:cover}
+.verdict{margin-top:12px;padding:12px 14px;border-radius:16px;background:var(--soft)}
+.pop{position:fixed;inset-inline:0;top:36%;text-align:center;font-size:76px;font-weight:800;color:var(--lime);pointer-events:none;z-index:30;animation:pop 1.8s ease-out forwards;text-shadow:0 0 24px rgba(182,255,59,.7)}
+.pop small{display:block;font-size:20px;color:#fff;font-weight:700;text-shadow:0 0 10px rgba(0,0,0,.6)}
+@keyframes pop{0%{transform:scale(.3) rotate(-8deg);opacity:0}18%{transform:scale(1.35) rotate(3deg);opacity:1}30%{transform:scale(1)}80%{opacity:1}100%{transform:translateY(-80px) scale(1.05);opacity:0}}
+.empty{padding:24px;text-align:center;background:var(--card);border-radius:22px}
+.grid2{display:grid;gap:6px}
+@media(min-width:900px){.wrap{max-width:1080px}.grid2{grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:28px}.hero{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr)}}
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}
+.badge{display:grid;justify-items:center;text-align:center;gap:3px;padding:12px 6px;border-radius:20px;font-size:13px;color:var(--mute);background:rgba(255,255,255,.02);border:1px dashed var(--line)}
+.badge b{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--track);font-size:18px;font-weight:800}
+.badge small{font-size:11px;font-weight:400}
+.badge.on{color:var(--ink);border:1px solid var(--line);background:var(--card)}
+.badge.on b{background:linear-gradient(160deg,var(--gold),#ff8a3d);color:#2a1a00;box-shadow:0 0 16px rgba(255,210,63,.55)}
+.confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:29}
+.flash{position:fixed;inset:0;pointer-events:none;z-index:28;background:radial-gradient(circle at 50% 42%,rgba(255,79,216,.45),rgba(56,232,255,.15) 40%,transparent 70%);animation:flash .7s ease-out forwards}
+@keyframes flash{from{opacity:1}to{opacity:0}}
+.days{display:flex;gap:6px;flex-basis:100%}
+.days label{display:grid}.days input{position:absolute;opacity:0;width:1px;height:1px}
+.days span{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-size:14px;font-weight:700;color:var(--mute);background:#0d121a;border:1px solid var(--line);cursor:pointer}
+.days input:checked+span{background:var(--acc);border-color:var(--acc);color:#fff}
+.days input:focus-visible+span{outline:3px solid var(--acc2);outline-offset:2px}
+.champ{display:grid;gap:6px;padding:18px 20px;border-radius:22px;background:linear-gradient(135deg,#ffb020,#ff3d8b);color:#fff;box-shadow:0 0 26px rgba(255,90,120,.4);margin-bottom:8px}
+.champ b{font-size:21px;font-weight:800}.champ span{font-size:15px}
+.champ .btn{background:#fff;color:#ff3d8b;justify-self:start;margin-top:6px;box-shadow:none}
+.champ.grand{background:linear-gradient(135deg,#1f6fff,#38e8ff);box-shadow:0 0 26px rgba(56,232,255,.35)}
+.goals{display:grid;grid-template-columns:1fr;gap:10px;margin:14px 0 4px}
+@media(min-width:700px){.goals{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.gcard{display:grid;gap:5px;padding:12px 14px;border-radius:20px;background:linear-gradient(160deg,var(--card2),var(--card));border:1px solid var(--line)}
+.gcard b{font-size:16px;line-height:1.3}.gcard .bar{height:8px}
+.gcard.near{border-color:var(--lime);box-shadow:0 0 18px rgba(182,255,59,.25)}.gcard.near .gk{color:var(--lime)}.gcard.near .bar i{background:var(--lime)}
+.gk{font-size:12px;font-weight:800;color:var(--acc2);letter-spacing:.02em}
+.fresh,.swapc{display:grid;gap:8px;padding:16px 18px;border-radius:22px;background:linear-gradient(135deg,#1f6fff,#0fb3c9);color:#fff;margin-bottom:10px;box-shadow:0 0 24px rgba(80,120,255,.35)}
+.fresh .gk{color:#bff6ff}.fresh b{font-size:19px}.fresh .btn,.swapc .btn{background:#fff;color:#4a3aff;justify-self:start;box-shadow:none}
+.swapc{background:linear-gradient(135deg,#0fb39a,#1f6fff)}.swapc .btn.ghost{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.6)}
+.mini{border:1px solid var(--line);background:#0d121a;color:var(--ink);border-radius:99px;padding:4px 12px;min-height:32px;font-size:13px;font-weight:700}
+.mini:active{transform:scale(.95)}
+.ty{color:var(--acc);font-weight:700}
+.shield{font-style:normal;font-size:.55em;margin-inline-start:4px}
+.norm{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:20px;background:linear-gradient(160deg,var(--card2),var(--card));border:1px solid var(--line);margin:14px 0 0;font-size:15px}
+.avs{display:flex;flex:none}.avs .av{width:30px;height:30px;font-size:15px;margin-inline-start:-8px;border:2px solid var(--card)}.avs .av:first-child{margin-inline-start:0}
+.av.off{filter:grayscale(1);opacity:.35;box-shadow:none}
+.duel{display:grid;gap:8px;padding:14px 16px;border-radius:22px;background:linear-gradient(160deg,var(--card2),var(--card));border:1px solid var(--line);margin:12px 0}
+.dt{display:grid;gap:6px;padding:10px 12px;border-radius:16px;background:rgba(255,255,255,.03);border:1px solid var(--line)}
+.dt b{color:var(--m)}.dt.me{border-color:var(--m);box-shadow:0 0 14px color-mix(in srgb,var(--m) 35%,transparent)}
+.vs{text-align:center;font-weight:800;color:var(--gold);letter-spacing:.1em;font-size:13px;margin:-4px 0}
+.hall .hrow{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.hall .hrow:last-of-type{border:0}.hall .hrow>div{display:grid}
+.hall .hrow.big b{color:var(--gold)}.trophy{font-size:24px}
+.emo{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:8px;margin-top:12px}
+.emo button{font-size:28px;height:54px;border-radius:16px;border:1px solid var(--line);background:var(--card);padding:0}
+.emo button[aria-pressed=true]{border-color:var(--acc);box-shadow:0 0 14px rgba(255,79,216,.5)}
+@media(prefers-reduced-motion:reduce){.pop{animation:none;opacity:0}.stat.fire.on b svg{animation:none}}
+@media(max-width:420px){.hero{gap:10px}.stat{padding:12px}.stat b{font-size:28px}.task{grid-template-columns:48px minmax(0,1fr) 50px;gap:10px;padding:10px}.ico{width:48px;height:48px;border-radius:15px}.ico svg{width:28px;height:28px}.tick{width:50px;height:50px}.wrap{padding-inline:14px}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="toprow"><div><h1>מטלות הבית</h1><p class="sub" id="date"></p></div>
+  <button class="meBtn" id="meBtn" type="button"><span class="av" id="meAv">?</span><span id="meName">מי את/ה?</span></button></div>
+  <div class="hero" id="hero"></div>
+</div></header>
+<nav role="tablist" aria-label="מסכים">
+  <button role="tab" data-tab="today" aria-selected="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3 3 10.5V21h6v-6h6v6h6V10.5z"/></svg>היום</button>
+  <button role="tab" data-tab="board" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 20V11M12 20V5M18 20v-6"/></svg>טבלה</button>
+  <button role="tab" data-tab="settings" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg>הגדרות</button>
+</nav>
+<div class="wrap"><p class="note" id="note" hidden></p></div>
+<main class="wrap" id="main"><p class="small">טוען את מטלות הבית…</p></main>
+
+<div class="overlay" id="ask" hidden role="dialog" aria-modal="true" aria-labelledby="askT">
+  <div class="sheet">
+    <h3 id="askT">בטוח/ה?</h3>
+    <p id="askS"></p>
+    <div class="row" style="margin-top:14px"><button class="btn" id="askYes" type="button">כן, לבטל</button><button class="btn ghost" id="askNo" type="button">לא, להשאיר</button></div>
+  </div>
+</div>
+<div class="overlay" id="swapS" hidden role="dialog" aria-modal="true" aria-labelledby="swapT">
+  <div class="sheet">
+    <h3 id="swapT">בקשת החלפה</h3>
+    <p class="small">הבקשה תופיע אצלו/ה, והמטלה תעבור רק אם יסכים/תסכים.</p>
+    <div class="pick" id="swapL"></div>
+    <button class="btn ghost" id="swapX" type="button" style="margin-top:14px">ביטול</button>
+  </div>
+</div>
+<div class="overlay" id="who" hidden>
+  <div class="sheet">
+    <h3>מי את/ה?</h3>
+    <p class="small">בוחרים פעם אחת בכל טלפון, ואפשר להחליף אחר כך.</p>
+    <div class="pick" id="pick"></div>
+    <div id="emoBox" hidden>
+      <h3 style="margin-top:22px">התמונה שלי</h3>
+      <p class="small">בחרו אימוג׳י שיופיע ליד השם שלכם בכל מקום.</p>
+      <div class="emo" id="emo"></div>
+      <button class="btn" id="whoOk" type="button" style="margin-top:14px">סיום</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="cam" hidden>
+  <div class="sheet">
+    <h3 id="camT">צילום לאישור</h3>
+    <p class="small" id="camS">מצלמים את הכיור והמדיח אחרי שסיימתם, ו-Claude בודק שהכל נקי.</p>
+    <label class="btn hot" style="display:inline-flex;align-items:center;margin-top:10px">פתיחת המצלמה
+      <input type="file" id="camIn" accept="image/*" capture="environment" hidden>
+    </label>
+    <img class="photo" id="camImg" alt="התמונה שצולמה" hidden>
+    <div class="verdict" id="camV" hidden></div>
+    <div class="row" style="margin-top:14px">
+      <button class="btn" id="camGo" type="button" hidden>שליחה לאישור</button>
+      <button class="btn ghost" id="camX" type="button">סגירה</button>
+    </div>
+  </div>
+</div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const ds=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const pd=s=>{const[y,m,d]=String(s).split('-').map(Number);return new Date(y,m-1,d)};
+const addD=(s,n)=>{const d=pd(s);d.setDate(d.getDate()+n);return ds(d)};
+const diffD=(a,b)=>Math.round((pd(a)-pd(b))/864e5);
+const today=()=>ds(new Date());
+const EPOCH='2026-01-04';
+const H48=48*3600e3;
+const CHECK='<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>';
+const FIRE='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c1 4-3 5.5-3 9.5a3 3 0 0 0 6 0c0-1.3-.5-2.3-1-3 2.5 1 4.5 3.8 4.5 7A6.5 6.5 0 0 1 12 22a6.5 6.5 0 0 1-6.5-6.5C5.5 9.5 11 7.5 12 2z"/></svg>';
+const CAM='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>';
+const LEVELS=[[0,'מתחיל/ה'],[60,'עוזר/ת'],[150,'מסודר/ת'],[300,'אלוף/ת'],[500,'גיבור/ת הבית'],[800,'אגדה']];
+const FREQ=[[1,'כל יום'],[2,'כל יומיים'],[3,'כל 3 ימים'],[7,'פעם בשבוע']];
+
+let S={members:{},chores:{},done:{},config:{},profiles:{},thanks:{},swaps:{}}, owner=false;
+let camHash='', tab='today', me='', api=null, live=false, pendingRender=false, camChore=null, camFile=null, sample=null, delArm='';
+try{me=localStorage.getItem('chores.me')||''}catch(e){}
+
+const members=()=>Object.entries(S.members).map(([id,d])=>({id,...d,...(S.profiles[id]||{})})).sort((a,b)=>(a.o??0)-(b.o??0));
+const chores=()=>Object.entries(S.chores).map(([id,d])=>({id,...d})).sort((a,b)=>(a.o??0)-(b.o??0));
+const dones=()=>Object.entries(S.done).map(([id,d])=>({id,...d}));
+const mem=id=>S.members[id]?{...S.members[id],...(S.profiles[id]||{})}:undefined;
+const color=id=>mem(id)?.color||'#999';
+const ini=id=>mem(id)?.emoji||(mem(id)?.name||'?').trim().charAt(0);
+const EMOJI=['😎','🤪','🦄','🐸','🐼','🦖','👽','🤖','💩','🐱','🐶','🦊','🐵','🍕','🌮','🥷','🦸','🧙','🐙','🦁','🐧','🤠','👻','🔥','🍩','🐲','🥑','🤓','😜','🧟','🐨','🦥','🐷','🤡','👑','🚀'];
+
+/* the current period of a chore: starts every `freq` days from EPOCH */
+function period(c,day=today()){
+  const f=Math.max(1,c.freq|0), idx=diffD(day,EPOCH), occ=Math.floor(idx/f);
+  return {start:addD(EPOCH,occ*f), end:addD(EPOCH,occ*f+f-1), occ};
+}
+/* who's turn: rotate each chore, and never give one person two chores on the same day while someone is free */
+let tMemo={},tKey='';
+function turns(day){
+  const ms=members(), cs=chores(), k=JSON.stringify([ms.map(m=>[m.id,m.days,m.max,m.off]),cs.map(c=>[c.id,c.freq,c.o])]);
+  if(k!==tKey){tKey=k;tMemo={}}
+  if(tMemo[day])return tMemo[day];
+  const out={}, cnt={}, wd=pd(day).getDay();
+  const el=ms.filter(m=>(!Array.isArray(m.days)||!m.days.length||m.days.includes(wd))&&!offOn(m,day)), n=el.length;
+  if(!n)return tMemo[day]=out;
+  const cap=m=>(m.max|0)>0?m.max|0:99;
+  cs.filter(c=>period(c,day).start!==day).forEach(c=>{const id=turns(period(c,day).start)[c.id];out[c.id]=id;if(id)cnt[id]=(cnt[id]||0)+1});
+  /* fairness: whoever was given the fewest points of chores over the last 2 weeks goes first */
+  const load={}, recent=diffD(today(),day)<=28;
+  if(recent)for(let k=1;k<=14;k++){const d2=addD(day,-k),t2=turns(d2);cs.forEach(c=>{if(period(c,d2).start===d2&&t2[c.id])load[t2[c.id]]=(load[t2[c.id]]||0)+(c.pts|0)})}
+  cs.filter(c=>period(c,day).start===day).sort((a,b)=>(b.pts|0)-(a.pts|0)).forEach(c=>{
+    const st=((period(c,day).occ+(c.o|0))%n+n)%n, rot=el.map((_,j)=>el[(st+j)%n]);
+    const free=rot.filter(m=>(cnt[m.id]||0)<cap(m));
+    const pool=free.length?free:rot.filter(m=>cap(m)===99);
+    let best=pool[0]||rot[0];
+    const score=m=>(cnt[m.id]||0)*1000+(recent?(load[m.id]||0):0);
+    pool.forEach(m=>{if(score(m)<score(best))best=m});
+    out[c.id]=best.id;cnt[best.id]=(cnt[best.id]||0)+1;load[best.id]=(load[best.id]||0)+(c.pts|0);
+  });
+  return tMemo[day]=out;
+}
+function turnOf(c){const sw=(S.swaps||{})[doneKey(c,period(c))];if(sw&&sw.st==='ok'&&mem(sw.to))return sw.to;return turns(today())[c.id]||''}
+const doneKey=(c,p)=>p.start+'_'+c.id;
+
+/* streak: chain of activity where each gap is under 48h, ending within 48h of now */
+const avail=(m,day)=>!m||!Array.isArray(m.days)||!m.days.length||m.days.includes(pd(day).getDay());
+/* time between two moments, not counting whole days the person isn't home (so a weekend-only member keeps a streak across the week) */
+function gap(mid,a,b){const m=mem(mid);let g=b-a;if(m&&Array.isArray(m.days)&&m.days.length){const da=ds(new Date(a)),db=ds(new Date(b));for(let d=addD(da,1);d<db;d=addD(d,1))if(!avail(m,d))g-=864e5}return g}
+/* streak with shields: every 7 days of streak earns a shield (max 2); a shield covers one extra 48h gap */
+function streak(mid,now=Date.now()){
+  const ts=dones().filter(d=>d.by===mid).map(d=>d.at||0).filter(Boolean).sort((a,b)=>a-b);
+  if(!ts.length)return {days:0,left:0,shields:0,saved:false};
+  let start=ts[0], sh=0, earned=0;
+  for(let i=1;i<ts.length;i++){
+    const g=gap(mid,ts[i-1],ts[i]);
+    if(g>H48){ if(g<=2*H48&&sh>0){sh--} else {start=ts[i];sh=0;earned=0} }
+    const len=diffD(ds(new Date(ts[i])),ds(new Date(start)))+1, e=Math.floor(len/7);
+    if(e>earned){sh=Math.min(2,sh+e-earned);earned=e}
+  }
+  const last=ts[ts.length-1], g=gap(mid,last,now);
+  let saved=false;
+  if(g>H48){ if(g<=2*H48&&sh>0){saved=true} else return {days:0,left:0,shields:0,saved:false} }
+  return {days:diffD(today(),ds(new Date(start)))+1,left:(saved?2*H48:H48)-g,shields:saved?sh-1:sh,saved};
+}
+/* champion of the month: most points last calendar month; gets 2 days off from turns, started when they choose */
+function monthTotals(mk){const t={};dones().forEach(d=>{if(String(d.d).slice(0,7)===mk)t[d.by]=(t[d.by]||0)+(d.p|0)});return t}
+function prevMonth(){const d=pd(today());d.setDate(1);d.setMonth(d.getMonth()-1);return ds(d).slice(0,7)}
+function champion(mk=prevMonth()){const t=monthTotals(mk);let best='',bp=0;Object.entries(t).forEach(([id,p])=>{if(p>bp&&mem(id)){best=id;bp=p}});return best?{id:best,pts:bp,mk}:null}
+const offOn=(m,day)=>!!(m&&m.off&&m.off.from&&day>=m.off.from&&day<=addD(m.off.from,1));
+const mult=n=>n>=7?1.5:1;
+const month=()=>today().slice(0,7);
+/* prize rounds last two months, starting December 2026 (Dec–Jan, Feb–Mar, ...) */
+const roundOf=str=>{const[y,m]=String(str).split('-').map(Number);return Math.floor((y*12+m-1-(2026*12+11))/2)};
+function roundInfo(){const r=roundOf(today()),a=2026*12+11+r*2,st=new Date(Math.floor(a/12),a%12,1),en=new Date(Math.floor((a+2)/12),(a+2)%12,0);return {st,en,left:Math.round((en-pd(today()))/864e5)}}
+const APP0='2026-12-20', HEAD=10, FAMB=15, CHALB=10, FAMGOAL=90;
+const wkStart=d=>addD(d,-pd(d).getDay());
+let memo={};
+const cached=(k,f)=>k in memo?memo[k]:(memo[k]=f());
+function famWeek(ws){return cached('fw'+ws,()=>{
+  const end=addD(ws,6), up=today()<end?today():end; let exp=0;
+  for(let d=ws;d<=up;d=addD(d,1))chores().forEach(c=>{if(period(c,d).start===d)exp++});
+  const dn=Math.min(exp,dones().filter(x=>x.d>=ws&&x.d<=end).length);
+  return {exp,done:dn,pct:exp?Math.round(dn/exp*100):0,ended:end<today()};
+})}
+const CHAL=[
+ {t:'לעשות 5 מטלות השבוע',n:5,f:l=>l.length},
+ {t:'לעזור פעמיים במטלה של מישהו אחר',n:2,f:l=>l.filter(d=>d.help).length},
+ {t:'לעשות מטלה ב-3 ימים שונים',n:3,f:l=>new Set(l.map(d=>ds(new Date(d.at||0)))).size},
+ {t:'לצבור 30 נקודות ממטלות השבוע',n:30,f:l=>l.reduce((s,d)=>s+(d.p|0),0)},
+];
+const chalOf=ws=>CHAL[(Math.floor(diffD(ws,EPOCH)/7)%CHAL.length+CHAL.length)%CHAL.length];
+function chalProg(mid,ws){const end=addD(ws,6),c=chalOf(ws),l=dones().filter(d=>d.by===mid&&d.d>=ws&&d.d<=end);return {c,v:Math.min(c.n,c.f(l)),ok:c.f(l)>=c.n}}
+const thanks=()=>Object.values(S.thanks||{});
+function bonuses(mid){return cached('b'+mid,()=>{
+  const out=[];
+  for(let ws=APP0;ws<=wkStart(today());ws=addD(ws,7)){
+    const fw=famWeek(ws);
+    if(fw.ended&&fw.exp&&fw.pct>=FAMGOAL)out.push({d:addD(ws,6),p:FAMB,why:'יעד משפחתי'});
+    const cp=chalProg(mid,ws);
+    if(cp.ok)out.push({d:fw.ended?addD(ws,6):today(),p:CHALB,why:'אתגר שבועי'});
+  }
+  thanks().forEach(t=>{if(t.to===mid)out.push({d:t.d,p:1,why:'תודה'})});
+  return out;
+})}
+/* weekly team duel: random teams per week (same for everyone), average points per member decides */
+const DUELB=10, TEAMS=[['צוות ברק','#38e8ff'],['צוות סערה','#ff4fd8']];
+function rng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function duel(ws){return cached('du'+ws,()=>{
+  const ids=members().map(m=>m.id), R=rng(diffD(ws,EPOCH)*7919+13);
+  for(let i=ids.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[ids[i],ids[j]]=[ids[j],ids[i]]}
+  const h=Math.ceil(ids.length/2), end=addD(ws,6);
+  const teams=[ids.slice(0,h),ids.slice(h)].map((t,i)=>{const pts=dones().filter(d=>t.includes(d.by)&&d.d>=ws&&d.d<=end).reduce((s,d)=>s+(d.p|0),0);return {ids:t,name:TEAMS[i][0],col:TEAMS[i][1],pts,avg:t.length?Math.round(pts/t.length*10)/10:0}});
+  const ended=end<today(), win=ended&&teams[1].ids.length&&teams[0].avg!==teams[1].avg?(teams[0].avg>teams[1].avg?0:1):-1;
+  return {teams,ended,win};
+})}
+function duelCard(ws){const du=duel(ws);if(!du.teams[1].ids.length)return '';const mx=Math.max(1,du.teams[0].avg,du.teams[1].avg),mine=du.teams.findIndex(t=>t.ids.includes(me));
+  return `<div class="duel"><span class="gk">דו־קרב השבוע · למנצחים +${DUELB}</span>${du.teams.map((t,i)=>`<div class="dt${i===mine?' me':''}" style="--m:${t.col}"><div class="row" style="justify-content:space-between"><b>${t.name}${i===mine?' (את/ה)':''}</b><span>${t.avg} נק׳ לאדם</span></div><div class="avs">${t.ids.map(id=>`<span class="av" style="--m:${color(id)}">${esc(ini(id))}</span>`).join('')}</div><div class="bar"><i style="width:${Math.round(t.avg/mx*100)}%"></i></div></div>`).join('<div class="vs">VS</div>')}<span class="small">נספר הממוצע לאדם, כך שגם קבוצה קטנה יכולה לנצח.</span></div>`}
+function ptsInRound(mid,r){return dones().filter(d=>d.by===mid&&roundOf(d.d)===r).reduce((s,d)=>s+(d.p|0),0)+bonuses(mid).filter(b=>roundOf(b.d)===r).reduce((s,b)=>s+b.p,0)}
+function hallView(){
+  const rows=[];
+  for(let mk='2026-12';mk<today().slice(0,7);){const ch=champion(mk);if(ch)rows.push({t:'אלוף/ת '+pd(mk+'-01').toLocaleDateString('he-IL',{month:'long',year:'numeric'}),id:ch.id,p:ch.pts});const d=pd(mk+'-01');d.setMonth(d.getMonth()+1);mk=ds(d).slice(0,7)}
+  for(let rr=0;rr<roundOf(today());rr++){let best='',bp=0;members().forEach(m=>{const v=ptsInRound(m.id,rr);if(v>bp){bp=v;best=m.id}});const a=2026*12+11+rr*2;if(best)rows.push({t:'זוכה הפרס הגדול · '+new Date(Math.floor(a/12),a%12,1).toLocaleDateString('he-IL',{month:'long'})+'–'+new Date(Math.floor((a+1)/12),(a+1)%12,1).toLocaleDateString('he-IL',{month:'long',year:'numeric'}),id:best,p:bp,big:1})}
+  return `<h2>היכל התהילה 🏆</h2><div class="board hall">${rows.length?rows.reverse().map(x=>`<div class="hrow${x.big?' big':''}"><span class="av" style="--m:${color(x.id)}">${esc(ini(x.id))}</span><div><b>${esc(mem(x.id)?.name||'')}</b><span class="small">${esc(x.t)} · ${x.p} נק׳</span></div><span class="trophy">${x.big?'🏆':'👑'}</span></div>`).join(''):'<p class="small">עוד אין אלופים. האלוף/ה הראשון/ה ייכנס/תיכנס לכאן בסוף דצמבר!</p>'}
+</div>`;
+}
+function monthPts(mid){const r=roundOf(today());return dones().filter(d=>d.by===mid&&roundOf(d.d)===r).reduce((s,d)=>s+(d.p|0),0)+bonuses(mid).filter(b=>roundOf(b.d)===r).reduce((s,b)=>s+b.p,0)}
+function totalPts(mid){return dones().filter(d=>d.by===mid).reduce((s,d)=>s+(d.p|0),0)+bonuses(mid).reduce((s,b)=>s+b.p,0)}
+function level(t){let l=0;LEVELS.forEach((x,i)=>{if(t>=x[0])l=i});return {i:l+1,name:LEVELS[l][1],next:LEVELS[l+1]?.[0]}}
+function ranking(){return members().map(m=>({...m,mp:monthPts(m.id)})).sort((a,b)=>b.mp-a.mp)}
+function prizes(){const l=S.config.prizes?.list;return Array.isArray(l)?l:[]}
+
+const BADGES=[
+ {k:'first',i:'1',n:'צעד ראשון',d:'מטלה ראשונה',t:(l)=>l.length>=1},
+ {k:'ten',i:'10',n:'עשר!',d:'10 מטלות',t:(l)=>l.length>=10},
+ {k:'fifty',i:'50',n:'מכונה',d:'50 מטלות',t:(l)=>l.length>=50},
+ {k:'help',i:'♥',n:'עוזר/ת',d:'5 מטלות בתור של מישהו אחר',t:(l,id)=>l.filter(d=>d.help).length>=5},
+ {k:'dish',i:'D',n:'אלוף/ת המדיח',d:'10 פעמים מדיח',t:(l)=>l.filter(d=>/מדיח|כלים/.test(S.chores[d.c]?.name||'')).length>=10},
+ {k:'tao',i:'T',n:'חבר/ה של טאו',d:'10 מטלות של טאו',t:(l)=>l.filter(d=>/טאו|חתול/.test(S.chores[d.c]?.name||'')).length>=10},
+ {k:'week',i:'7',n:'שבוע רצף',d:'רצף של 7 ימים',t:(l,id)=>streak(id).days>=7||l.some(d=>d.s>=7)},
+ {k:'early',i:'☀',n:'ציפור מוקדמת',d:'מטלה לפני 8 בבוקר',t:(l)=>l.some(d=>new Date(d.at||0).getHours()<8)},
+];
+function badges(id){const l=dones().filter(d=>d.by===id);return BADGES.filter(b=>b.t(l,id)).map(b=>({k:b.k,n:b.n}))}
+function celebrate(){
+  try{const A=window.AudioContext||window.webkitAudioContext;if(A){const a=new A(),t=a.currentTime;[523,659,784,1047,1319].forEach((f,i)=>{const o=a.createOscillator(),g=a.createGain();o.frequency.value=f;o.type='triangle';const st=t+i*.07;g.gain.setValueAtTime(.0001,st);g.gain.exponentialRampToValueAtTime(.16,st+.02);g.gain.exponentialRampToValueAtTime(.0001,st+.45);o.connect(g).connect(a.destination);o.start(st);o.stop(st+.5)})}}catch(e){}
+  try{navigator.vibrate&&navigator.vibrate([30,40,60])}catch(e){}
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const fl=document.createElement('div');fl.className='flash';document.body.append(fl);setTimeout(()=>fl.remove(),700);
+  const W=innerWidth,H=innerHeight,dpr=Math.min(2,devicePixelRatio||1);
+  const cv=document.createElement('canvas');cv.className='confetti';cv.width=W*dpr;cv.height=H*dpr;document.body.append(cv);
+  const x=cv.getContext('2d');x.scale(dpr,dpr);
+  const cols=['#ff4fd8','#38e8ff','#b6ff3b','#ffd23f','#3b8bff','#ff8a3d','#ffffff'];
+  const ps=[];
+  const add=(n,ox,oy,ang,spread,spd)=>{for(let i=0;i<n;i++){const a=ang+(Math.random()-.5)*spread,v=spd*(.55+Math.random()*.6);ps.push({x:ox,y:oy,vx:Math.cos(a)*v,vy:Math.sin(a)*v,r:Math.random()*7+5,c:cols[Math.random()*cols.length|0],a:Math.random()*6,va:(Math.random()-.5)*.4,sh:Math.random()*3|0,w:Math.random()*6,life:0})}};
+  add(140,W/2,H*.42,-Math.PI/2,Math.PI*2,15);
+  add(110,0,H,-Math.PI/3,.7,26);
+  add(110,W,H,-Math.PI*2/3,.7,26);
+  setTimeout(()=>add(90,W/2,H*.42,-Math.PI/2,Math.PI*2,11),300);
+  const star=(r)=>{x.beginPath();for(let i=0;i<10;i++){const rr=i%2?r*.45:r,an=i*Math.PI/5-Math.PI/2;x.lineTo(Math.cos(an)*rr,Math.sin(an)*rr)}x.closePath();x.fill()};
+  let f=0;(function step(){x.clearRect(0,0,W,H);
+    for(const p of ps){p.life++;p.vx*=.985;p.vy=p.vy*.985+.35;p.w+=.1;p.x+=p.vx+Math.sin(p.w)*.8;p.y+=p.vy;p.a+=p.va;
+      if(p.y>H+30)continue;x.save();x.translate(p.x,p.y);x.rotate(p.a);x.fillStyle=p.c;if(p.sh===2){x.shadowColor=p.c;x.shadowBlur=10}
+      if(p.sh===0){x.scale(1,Math.abs(Math.cos(p.w*2))+.15);x.fillRect(-p.r/2,-p.r/3,p.r,p.r/1.5)}else if(p.sh===1){x.beginPath();x.arc(0,0,p.r/2.6,0,7);x.fill()}else star(p.r/1.6);
+      x.restore()}
+    if(++f<210)requestAnimationFrame(step);else cv.remove()})();
+}
+function note(t){const n=$('#note');n.hidden=!t;n.textContent=t||''}
+
+/* ---------- rendering ---------- */
+function render(){
+  memo={};
+  const a=document.activeElement;
+  if(a&&a.closest&&a.closest('#main')&&/INPUT|SELECT/.test(a.tagName)){pendingRender=true;return}
+  pendingRender=false;
+  $('#date').textContent=new Date().toLocaleDateString('he-IL',{weekday:'long',day:'numeric',month:'long'});
+  if(tab==='settings'&&!owner)tab='today';
+  document.querySelectorAll('nav button').forEach(b=>{b.setAttribute('aria-selected',String(b.dataset.tab===tab));if(b.dataset.tab==='settings')b.hidden=!owner});
+  $('nav').style.gridTemplateColumns=owner?'':'repeat(2,1fr)';
+  const m=mem(me);
+  $('#meName').textContent=m?m.name:'מי את/ה?';
+  $('#meAv').textContent=m?ini(me):'?';
+  $('#meAv').style.setProperty('--m',m?color(me):'#ffb020');
+  const cs0=chores(), dn0=cs0.filter(c=>S.done[doneKey(c,period(c))]).length, fp=cs0.length?dn0/cs0.length:0, C=2*Math.PI*84;
+  let h=`<div class="ring"><div class="wrapR"><svg viewBox="0 0 200 200"><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#38e8ff"/><stop offset="1" stop-color="#ff4fd8"/></linearGradient></defs><circle cx="100" cy="100" r="84" fill="none" stroke="var(--track)" stroke-width="18"/><circle cx="100" cy="100" r="84" fill="none" stroke="url(#rg)" stroke-width="18" stroke-linecap="round" stroke-dasharray="${(fp*C).toFixed(1)} ${C.toFixed(1)}" opacity="${fp?1:0}"/></svg><div class="in"><span class="big">${dn0}/${cs0.length}</span><span class="lab">היעד היומי</span></div></div><p>${fp===1?'הבית מסודר להיום!':'מטלות של כל הבית'}</p></div>`;
+  if(m){
+    const st=streak(me), r=ranking().findIndex(x=>x.id===me)+1, t=totalPts(me), lv=level(t), lo=LEVELS[lv.i-1][0];
+    h+=`<div class="stat"><b>${monthPts(me)}</b><span>${(()=>{const mp=monthPts(me);if(!mp)return 'הנקודות שלי · עשה/י מטלה כדי להתחיל';const rk=ranking(),pos=rk.filter(x=>x.mp>mp).length+1;return 'הנקודות שלי · מקום '+pos+' בטבלה'+(rk.filter(x=>x.mp===mp).length>1?' (בתיקו)':'')})()}</span></div>
+      <div class="stat fire${st.days>=7?' on':''}"><b>${FIRE}${st.days}${st.shields?`<em class="shield" title="מגני רצף">🛡️${st.shields>1?'×'+st.shields:''}</em>`:''}</b><span>${st.days>=7?'רצף! הנקודות פי 1.5':st.days?'ימי רצף · עוד '+(7-st.days)+' לבונוס':'ימי רצף'}</span></div>
+      <div class="lvl"><div class="row"><span>רמה ${lv.i} · ${esc(lv.name)}</span><span class="small">${lv.next?'עוד '+(lv.next-t)+' נק׳ לרמה הבאה':'הרמה הכי גבוהה!'}</span></div><div class="bar"><i style="width:${lv.next?Math.round((t-lo)/(lv.next-lo)*100):100}%"></i></div></div>`;
+  }else h+=`<div class="stat"><b>–</b><span>הנקודות שלי</span></div><div class="stat fire"><b>${FIRE}0</b><span>ימי רצף</span></div>`;
+  $('#hero').innerHTML=h;
+  const main=$('#main');
+  if(!live&&!members().length&&!chores().length){main.innerHTML='<p class="small">טוען את מטלות הבית…</p>';return}
+  main.innerHTML=tab==='board'?boardView():tab==='settings'?settingsView():todayView();
+}
+
+const ICONS=[
+ [/מדיח|כלים|כיור/,'#3b8bff','<svg viewBox="0 0 32 32" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><rect x="6" y="4" width="20" height="24" rx="4"/><path d="M6 11h20"/><circle cx="16" cy="19.5" r="5"/><path d="M10 7.5h2M15 7.5h2"/></svg>'],
+ [/זבל|פח|מחזור/,'#22a06b','<svg viewBox="0 0 32 32" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 10h18l-2 17H9z"/><path d="M5 10h22M12 10V6h8v4M13 15v8M19 15v8"/></svg>'],
+ [/אוכל|מים|האכל/,'#ffb020','<svg viewBox="0 0 32 32" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17h24l-3 8H7z"/><path d="M11 12c0-3 2-3 2-6M17 12c0-3 2-3 2-6"/><path d="M9 4l2 2 2-2M19 4l2 2 2-2" stroke-width="1.8"/></svg>'],
+ [/ארגז|חול|חתול|טאו/,'#9b5cf6','<svg viewBox="0 0 32 32" fill="#fff"><ellipse cx="16" cy="21" rx="6" ry="5"/><circle cx="8" cy="13" r="2.6"/><circle cx="13" cy="8.5" r="2.6"/><circle cx="19" cy="8.5" r="2.6"/><circle cx="24" cy="13" r="2.6"/></svg>'],
+];
+function icon(c){const n=String(c.name||'');for(const [re,col,svg] of ICONS)if(re.test(n))return {c:col,svg};const pal=['#ff3d6b','#0ea5b7','#f97316','#64748b'];return {c:pal[(c.o|0)%pal.length],svg:'<svg viewBox="0 0 32 32" fill="#fff"><path d="M16 3l3.2 8.3L28 13l-7 5.6L23.4 28 16 23l-7.4 5 2.4-9.4L4 13l8.8-1.7z"/></svg>'}}
+function thanksFor(k){return thanks().filter(t=>t.k===k)}
+function extra(c,d,turn){
+  const key=doneKey(c,period(c));
+  if(d){const tl=thanksFor(key),mineT=tl.some(t=>t.from===me);
+    const cnt=tl.length?`<span class="ty">♥ ${tl.length}</span>`:'';
+    return cnt+(me&&d.by!==me&&!mineT?`<button class="mini" data-thx="${esc(key)}">תודה ♥</button>`:'');}
+  const sw=(S.swaps||{})[key];
+  if(sw&&sw.st==='p')return `<span class="ty">מחכה לתשובה של ${esc(mem(sw.to)?.name||'')}</span>`;
+  if(me&&turn===me)return `<button class="mini" data-swap="${esc(c.id)}">בקשת החלפה</button>`;
+  return '';
+}
+function taskRow(c){
+  const p=period(c), d=S.done[doneKey(c,p)], turn=turnOf(c), mine=turn===me&&!d;
+  const left=diffD(p.end,today());
+  let when=c.hint?esc(c.hint):'';
+  if(c.freq>1)when+=(when?' · ':'')+(left>0?`עד ${left===1?'מחר':'בעוד '+left+' ימים'}`:'עד היום');
+  const who=d?`<span class="chip"><span class="dot" style="--m:${color(d.by)}"></span>בוצע ע״י ${esc(mem(d.by)?.name||'מישהו')}${d.by!==turn&&turn?' (עזרה!)':''}</span>`
+    :`<span class="chip"><span class="dot" style="--m:${color(turn)}"></span>התור של ${esc(mem(turn)?.name||'–')}</span>`;
+  const base=c.pts|0, ic=icon(c);
+  return `<li class="task${d?' done':''}${mine?' mine':''}" style="--c:${ic.c}">
+    <span class="ico" aria-hidden="true">${ic.svg}</span>
+    <div><div class="tn"><span class="nm">${esc(c.name)}</span><span class="pp">${d?'<bdi dir="ltr">+'+(d.p|0)+'</bdi>':base+' נק׳'}</span></div>
+      <div class="meta">${who}${when?`<span>${when}</span>`:''}${c.photo&&!d?`<span class="cam">${CAM}צריך צילום</span>`:''}${extra(c,d,turn)}</div></div>
+    <button class="tick" data-done="${esc(c.id)}" aria-label="${d?'ביטול':'סימון'} ${esc(c.name)}">${CHECK}</button>
+  </li>`;
+}
+
+function todayView(){
+  const cs=chores();
+  if(!cs.length)return `<div class="empty"><p>עוד אין מטלות.</p><button class="btn" data-tab="settings">הוספת מטלות בהגדרות</button></div>`;
+  const pend=cs.filter(c=>!S.done[doneKey(c,period(c))]);
+  const mine=pend.filter(c=>turnOf(c)===me);
+  const st=me?streak(me):{days:0,left:0};
+  let warn='';
+  if(me&&st.saved)warn=`<p class="note">🛡️ מגן הרצף שלך הציל את הרצף! עשה/י מטלה בקרוב כדי לא לאבד אותו.</p>`;
+  else if(me&&st.days&&st.left<12*3600e3)warn=`<p class="note"><span class="flame">${FIRE}</span> הרצף שלך נשבר בעוד ${Math.max(1,Math.round(st.left/3600e3))} שעות. מספיקה מטלה אחת כדי לשמור עליו!</p>`;
+  const ch=champion(), cm=mem(me);
+  let champ='';
+  if(ch&&ch.id===me){
+    const used=cm?.off?.m===ch.mk;
+    champ=used?(offOn(cm,today())?`<div class="champ"><b>חופש של אלוף/ת החודש</b><span>היום ומחר אין לך תורות. תהנה/י!</span></div>`:'')
+      :`<div class="champ"><b>את/ה אלוף/ת החודש!</b><span>צברת ${ch.pts} נקודות בחודש שעבר, ומגיעים לך יומיים בלי תורות.</span><button class="btn" data-off="1">להתחיל את היומיים היום</button></div>`;
+  }else if(ch&&mem(ch.id))champ=`<p class="small">אלוף/ת החודש שעבר: <b>${esc(mem(ch.id).name)}</b> עם ${ch.pts} נקודות.</p>`;
+  const head=!me?'':mine.length?`<h2>תורך היום: ${mine.map(c=>esc(c.name)).join(', ')}</h2>`
+    :pend.length?`<h2>אין לך תור פתוח. רוצה לעזור ולקבל נקודות?</h2>`:`<h2>כל המטלות של היום בוצעו. כל הכבוד לכולם!</h2>`;
+  const order=cs; /* fixed order: a finished chore stays where it was */
+  const feed=dones().sort((a,b)=>(b.at||0)-(a.at||0)).slice(0,6);
+  const doneN=cs.length-pend.length, fam=Math.round(doneN/cs.length*100);
+  const goal=`<div class="goal"><div class="row" style="justify-content:space-between"><strong>היעד המשפחתי היום</strong><span>${doneN}/${cs.length}</span></div><div class="bar big"><i style="width:${fam}%"></i></div><span class="small">${fam===100?'הבית מסודר! כל הכבוד לכולם!':'כשכל המטלות של היום בוצעו, הבית מגיע ליעד.'}</span></div>`;
+  const mb=me?badges(me):[];
+  const ws=wkStart(today()), fw=famWeek(ws);
+  let goals='';
+  if(me){
+    const rp=monthPts(me), nx=[...prizes()].sort((a,b)=>a.pts-b.pts).find(p=>(p.pts|0)>rp);
+    const prev=[...prizes()].sort((a,b)=>a.pts-b.pts).filter(p=>(p.pts|0)<=rp).pop();
+    const lo=prev?prev.pts|0:0, need=nx?(nx.pts|0)-rp:0, near=nx&&need<=Math.max(8,((nx.pts|0)-lo)*.2);
+    const cp=chalProg(me,ws);
+    goals=`<div class="goals">
+      ${nx?`<div class="gcard${near?' near':''}"><span class="gk">${near?'כמעט שם!':'הפרס הבא'}</span><b>${esc(nx.name||('פרס של '+(nx.pts|0)+' נק׳'))}</b><div class="bar"><i style="width:${Math.round((rp-lo)/((nx.pts|0)-lo||1)*100)}%"></i></div><span class="small">עוד ${need} נק׳</span></div>`:''}
+      <div class="gcard${fw.pct>=FAMGOAL?' near':''}"><span class="gk">יעד משפחתי השבוע</span><b>${fw.done}/${fw.exp} · ${fw.pct}%</b><div class="bar"><i style="width:${fw.pct}%"></i></div><span class="small">${fw.pct>=FAMGOAL?'עומדים ביעד! ':''}ב-${FAMGOAL}% כולם מקבלים +${FAMB}</span></div>
+      <div class="gcard${cp.ok?' near':''}"><span class="gk">אתגר השבוע</span><b>${esc(cp.c.t)}</b><div class="bar"><i style="width:${Math.round(cp.v/cp.c.n*100)}%"></i></div><span class="small">${cp.ok?'הושלם! +'+CHALB:cp.v+'/'+cp.c.n+' · פרס +'+CHALB}</span></div>
+    </div>`;
+  }
+  const asks=Object.entries(S.swaps||{}).filter(([k,w])=>w.st==='p'&&w.to===me&&w.d===period({freq:S.chores[w.c]?.freq||1},today()).start).map(([k,w])=>`<div class="swapc"><span><b>${esc(mem(w.from)?.name||'מישהו')}</b> מבקש/ת שתעשה/י במקומו/ה את <b>${esc(S.chores[w.c]?.name||'המטלה')}</b></span><div class="row"><button class="btn" data-swapok="${esc(k)}">מסכים/ה</button><button class="btn ghost" data-swapno="${esc(k)}">לא הפעם</button></div></div>`).join('');
+  let fresh='';
+  let seen='';try{seen=localStorage.getItem('chores.fresh')||''}catch(e){}
+  if(me&&pd(today()).getDay()<=1&&seen!==ws&&ws>APP0){
+    const lw=addD(ws,-7), lf=famWeek(lw), lend=addD(lw,6);
+    const pts={};dones().filter(d=>d.d>=lw&&d.d<=lend).forEach(d=>{pts[d.by]=(pts[d.by]||0)+(d.p|0)});
+    const top=Object.entries(pts).sort((a,b)=>b[1]-a[1])[0];
+    fresh=`<div class="fresh"><span class="gk">שבוע חדש, התחלה חדשה!</span><b>בשבוע שעבר הבית עשה ${lf.pct}% מהמטלות${lf.pct>=FAMGOAL?' ועמד ביעד 🎉':''}</b><span>${top&&mem(top[0])?'הכי הרבה נקודות: '+esc(mem(top[0]).name)+' ('+top[1]+'). ':''}את/ה צברת ${pts[me]||0}. האתגר החדש: ${esc(chalOf(ws).t)}.</span><button class="btn" data-fresh="${ws}">יאללה, מתחילים</button></div>`;
+  }
+  const doers=new Set(dones().filter(d=>d.at&&ds(new Date(d.at))===today()).map(d=>d.by).filter(id=>mem(id)));
+  const msAll=members(), norm=msAll.length?`<div class="norm"><div class="avs">${msAll.map(m=>`<span class="av${doers.has(m.id)?'':' off'}" style="--m:${esc(m.color)}" title="${esc(m.name)}">${esc(ini(m.id))}</span>`).join('')}</div><span><b>${doers.size} מתוך ${msAll.length}</b> בני הבית כבר עשו מטלה היום${me&&!doers.has(me)&&doers.size?'. מצטרף/ת?':doers.size===msAll.length?'. כולם!':''}</span></div>`:'';
+  return `<div class="grid2"><section>${champ}${fresh}${asks}${warn}${norm}${head}
+    <ul class="list">${order.map(taskRow).join('')}</ul>${goals}
+    <p class="small">כל אחד יכול לעשות כל מטלה ולקבל עליה נקודות. מי שעושה את התור שלו מקבל +2. רצף נשמר כל עוד לא עוברות 48 שעות בלי מטלה, ואחרי שבוע רצף כל הנקודות שווות פי 1.5.</p></section>
+    <aside>${me?`<h2>התגים שלי</h2><div class="badges">${BADGES.map(b=>{const has=mb.some(x=>x.k===b.k);return `<span class="badge${has?' on':''}" title="${esc(b.d)}"><b>${esc(b.i)}</b>${esc(b.n)}<small>${esc(b.d)}</small></span>`}).join('')}</div>`:''}<h2>מה קרה לאחרונה</h2><div class="board"><ul class="list feed">${feed.length?feed.map(d=>`<li><span class="av" style="--m:${color(d.by)};width:30px;height:30px;font-size:16px">${esc(ini(d.by))}</span><span><b>${esc(mem(d.by)?.name||'מישהו')}</b> ${esc(S.chores[d.c]?.name||'מטלה')} <span class="small">· +${d.p|0} · ${esc(new Date(d.at||0).toLocaleString('he-IL',{weekday:'short',hour:'2-digit',minute:'2-digit'}))}</span></span></li>`).join(''):'<li class="small">עוד לא בוצעו מטלות. מי יהיה הראשון?</li>'}</ul></div></aside></div>`;
+}
+
+function boardView(){
+  const r=ranking(), max=Math.max(1,...r.map(x=>x.mp));
+  const ri=roundInfo(), mn=ri.st.toLocaleDateString('he-IL',{month:'long'})+'–'+ri.en.toLocaleDateString('he-IL',{month:'long'}), daysLeft=ri.left;
+  const mine=me?monthPts(me):0;
+  const pr=prizes();
+  return `<div class="grid2"><section><h2>טבלת ${esc(mn)}</h2>
+    <p class="small">כל סבב פרסים נמשך חודשיים, ואז הנקודות מתאפסות. נשארו ${daysLeft} ימים לסבב הזה.</p>
+    <div class="board">${r.map((m,i)=>{const st=streak(m.id),lv=level(totalPts(m.id));return `<div class="rank" style="--m:${esc(m.color)}">
+      <span class="n">${i+1}</span><span class="av">${esc(ini(m.id))}</span>
+      <div><div class="row" style="gap:8px"><strong>${esc(m.name)}</strong>${st.days?`<span class="flame">${FIRE}${st.days}</span>`:''}<span class="small">רמה ${lv.i} · ${esc(lv.name)} · ${badges(m.id).length} תגים</span></div>
+      <div class="bar"><i style="width:${Math.round(m.mp/max*100)}%"></i></div></div>
+      <b>${m.mp}</b></div>`}).join('')||'<p class="small">אין עדיין בני בית.</p>'}</div>
+    ${(()=>{const t=monthTotals(today().slice(0,7));let b='',bp=0;Object.entries(t).forEach(([id,p])=>{if(p>bp&&mem(id)){b=id;bp=p}});return b?`<div class="champ" style="margin-top:18px"><b>במרוץ לאלוף/ת החודש: ${esc(mem(b).name)}</b><span>${bp} נקודות החודש. מי שמסיים/ת את החודש ראשון/ה מקבל/ת יומיים בלי תורות.</span></div>`:''})()}${hallView()}</section>
+    <aside>${S.config.prizes?.grand?`<h2>הפרס הגדול של הסבב</h2><div class="champ grand"><b>${esc(S.config.prizes.grand)}</b><span>${r[0]&&r[0].mp?'כרגע מוביל/ה: '+esc(r[0].name)+'. ':''}הזוכה בסוף החודשיים מקבל/ת אותו.</span></div>`:''}<h2>פרסי הסבב (חודשיים)</h2><div class="board">${pr.length?pr.map(p=>{const need=p.pts|0,pc=need?Math.min(100,Math.round(mine/need*100)):0;return `<div class="prize"><strong>${esc(p.name||'פרס בלי שם')}</strong><span class="small">${need} נק׳</span>${me?`<div class="bar" style="--m:${color(me)}"><i style="width:${pc}%"></i></div>`:''}</div>`}).join(''):'<p class="small">עוד לא הוגדרו פרסים. אפשר להוסיף בהגדרות.</p>'}</div>
+    ${me&&pr.length?`<p class="small">הפס מראה כמה ${esc(mem(me)?.name||'')} קרוב/ה לכל פרס בסבב הזה.</p>`:''}</aside></div>`;
+}
+
+function settingsView(){
+  const ms=members(), cs=chores(), pr=prizes();
+  const fopt=v=>FREQ.map(([n,l])=>`<option value="${n}"${n===(v|0)?' selected':''}>${l}</option>`).join('');
+  return `<h2>בני הבית</h2><div class="set">${ms.map(m=>`<div class="row">
+      <input type="color" value="${esc(m.color||'#999999')}" data-mf="color" data-id="${esc(m.id)}" aria-label="צבע">
+      <input type="text" class="w" value="${esc(m.name)}" data-mf="name" data-id="${esc(m.id)}" aria-label="שם">
+      <button class="btn ghost" data-delm="${esc(m.id)}">${delArm==='m'+m.id?'בטוח? להסיר':'הסרה'}</button>
+      <div class="days" role="group" aria-label="ימים שבהם ${esc(m.name)} מקבל/ת תור">${['א','ב','ג','ד','ה','ו','ש'].map((l,i)=>`<label><input type="checkbox" data-md="${i}" data-id="${esc(m.id)}" ${!Array.isArray(m.days)||!m.days.length||m.days.includes(i)?'checked':''}><span>${l}</span></label>`).join('')}</div>
+      <select data-mboost data-id="${esc(m.id)}" aria-label="מכפיל נקודות">${[1,1.5,2,3].map(v=>`<option value="${v}"${(+m.boost||1)===v?' selected':''}>${v===1?'נקודות רגילות':'מכפיל נקודות ×'+v}</option>`).join('')}</select>
+      <select data-mmax data-id="${esc(m.id)}" aria-label="מקסימום מטלות ביום">${[[0,'בלי הגבלה ביום'],[1,'עד מטלה 1 ביום'],[2,'עד 2 מטלות ביום']].map(([v,l])=>`<option value="${v}"${(m.max|0)===v?' selected':''}>${l}</option>`).join('')}</select></div>`).join('')}
+    </div><p class="small">הימים המסומנים הם הימים שבהם מקבלים תור. אפשר עדיין לעשות מטלות ולקבל נקודות בכל יום.</p><div class="set">
+    <div class="row"><input type="text" class="w" id="newM" placeholder="שם חדש"><button class="btn" id="addM">הוספה</button></div></div>
+    <h2>מטלות</h2><p class="small">התורות מתחלקים אוטומטית: מי שקיבל הכי מעט נקודות של מטלות בשבועיים האחרונים מקבל את המטלה הבאה, לפי הימים וההגבלה של כל אחד.</p>
+    <div class="set">${cs.map(c=>`<div class="row">
+      <input type="text" class="w" value="${esc(c.name)}" data-cf="name" data-id="${esc(c.id)}" aria-label="שם המטלה">
+      <select data-cf="freq" data-id="${esc(c.id)}" aria-label="תדירות">${fopt(c.freq)}</select>
+      <label class="row" style="gap:4px"><input type="number" class="n" min="1" max="50" value="${c.pts|0}" data-cf="pts" data-id="${esc(c.id)}" aria-label="נקודות">נק׳</label>
+      <label class="row" style="gap:4px"><input type="checkbox" ${c.photo?'checked':''} data-cf="photo" data-id="${esc(c.id)}" style="width:22px;height:22px">צריך צילום</label>
+      <input type="text" class="w" value="${esc(c.hint||'')}" placeholder="הערה, למשל: בערב" data-cf="hint" data-id="${esc(c.id)}" aria-label="הערה">
+      <button class="btn ghost" data-delc="${esc(c.id)}">${delArm==='c'+c.id?'בטוח? למחוק':'מחיקה'}</button></div>`).join('')}
+    <div class="row"><input type="text" class="w" id="newC" placeholder="מטלה חדשה"><select id="newCF">${fopt(1)}</select><input type="number" class="n" id="newCP" value="5" min="1" max="50" aria-label="נקודות"><button class="btn" id="addC">הוספה</button></div></div>
+    <h2>פרסים (כל חודשיים)</h2><div class="set"><div class="row"><label class="w" style="flex:1 1 100%">הפרס הגדול לזוכה בסוף כל חודשיים</label><input type="text" class="w" data-grand value="${esc(S.config.prizes?.grand||'')}" placeholder="למשל: פרס פיזי לבחירה"></div>${pr.map((p,i)=>`<div class="row">
+      <input type="text" class="w" value="${esc(p.name)}" data-pf="name" data-i="${i}" aria-label="פרס">
+      <label class="row" style="gap:4px"><input type="number" class="n" min="1" value="${p.pts|0}" data-pf="pts" data-i="${i}" aria-label="נקודות">נק׳</label>
+      <button class="btn ghost" data-delp="${i}">מחיקה</button></div>`).join('')}
+    <div class="row"><input type="text" class="w" id="newP" placeholder="פרס חדש"><input type="number" class="n" id="newPP" value="100" min="1" aria-label="נקודות"><button class="btn" id="addP">הוספה</button></div></div>
+    <p class="small">${live?'השינויים נשמרים לכל בני הבית.':'מצב מקומי: השינויים נשמרים רק בטלפון הזה.'}</p>`;
+}
+
+/* ---------- actions ---------- */
+function pop(p,txt){const d=document.createElement('div');d.className='pop';d.innerHTML=(p?'<bdi dir="ltr">+'+(p|0)+'</bdi>':'')+'<small>'+esc(txt)+'</small>';document.body.append(d);setTimeout(()=>d.remove(),1900)}
+function record(c,h=''){
+  const p=period(c), key=doneKey(c,p), turn=turnOf(c), st=streak(me);
+  const before=badges(me).length, lvBefore=level(totalPts(me)).i;
+  const boost=+(mem(me)?.boost)||1, x=mult(st.days)*boost, pts=Math.round(((c.pts|0)+(turn===me?2:0))*x);
+  api.set('done',key,{d:p.start,c:c.id,by:me,at:Date.now(),p:pts,photo:!!c.photo,h,help:!!turn&&turn!==me,s:st.days});
+  const msgs=[];
+  if(mult(st.days)>1)msgs.push('רצף ×1.5!');if(boost>1)msgs.push('מכפיל ×'+boost);
+  if(turn===me)msgs.push('בונוס תור +2');else if(turn)msgs.push('עזרה ל'+(mem(turn)?.name||''));
+  setTimeout(()=>{
+    const nb=badges(me);if(nb.length>before)msgs.push('תג חדש: '+nb[nb.length-1].n);
+    if(level(totalPts(me)).i>lvBefore)msgs.push('עלית רמה!');
+    pop(pts,msgs.join(' · ')||'כל הכבוד!');
+  },60);
+  celebrate();
+}
+let swapC='';
+function openSwap(cid){swapC=cid;const c=S.chores[cid];$('#swapT').textContent='מי יעשה את '+(c?.name||'המטלה')+'?';
+  $('#swapL').innerHTML=members().filter(m=>m.id!==me).map(m=>`<button data-swapto="${esc(m.id)}"><span class="av" style="--m:${esc(m.color)}">${esc(ini(m.id))}</span>${esc(m.name)}</button>`).join('');
+  $('#swapS').hidden=false}
+let askFn=null;
+function askThen(t,fn){askFn=fn;$('#askS').textContent=t;$('#ask').hidden=false;$('#askNo').focus()}
+$('#askYes').addEventListener('click',()=>{$('#ask').hidden=true;const f=askFn;askFn=null;f&&f()});
+$('#askNo').addEventListener('click',()=>{$('#ask').hidden=true;askFn=null});
+function tapDone(id){
+  if(!me){$('#who').hidden=false;return}
+  const c={id,...S.chores[id]}; if(!S.chores[id])return;
+  const key=doneKey(c,period(c)), d=S.done[key];
+  if(d){
+    if(d.by===me){askThen(`לבטל את "${c.name}"? ה-${d.p|0} נקודות שקיבלת עליה יירדו.`,()=>api.del('done',key))}
+    else note(`${mem(d.by)?.name||'מישהו'} כבר סימן/ה את המטלה הזאת.`);
+    return;
+  }
+  if(c.photo){openCam(c);return}
+  record(c);
+}
+
+/* photo check with Claude */
+function photoRule(c){
+  const n=String(c.name||'');
+  if(/זבל|פח/.test(n))return {tip:'מצלמים את הפח אחרי שהוצאתם את הזבל, ו-Claude בודק שהפח ריק (ועדיף עם שקית חדשה).',check:'האם רואים פח זבל ביתי ריק, כלומר השקית המלאה הוצאה (שקית חדשה וריקה בפנים זה מצוין), או שקית זבל ליד/בתוך פח אשפה גדול בחוץ?'};
+  if(/מדיח|כלים|כיור/.test(n))return {tip:'מצלמים את הכיור והמדיח אחרי שסיימתם, ו-Claude בודק שהכל נקי.',check:'האם רואים כיור מטבח ו/או מדיח, והאם הכיור ריק מכלים מלוכלכים ונראה מסודר (המדיח סגור או מסודר)?'};
+  if(/ארגז|חול/.test(n))return {tip:'מצלמים את ארגז החול אחרי הניקוי, ו-Claude בודק שהוא נקי.',check:'האם רואים ארגז חול של חתול שנראה נקי, בלי גושים או לכלוך גלוי?'};
+  if(/אוכל|מים/.test(n))return {tip:'מצלמים את הקערות של טאו, ו-Claude בודק שיש אוכל ומים.',check:'האם רואים קערות של חיית מחמד עם אוכל ועם מים נקיים?'};
+  return {tip:'מצלמים את התוצאה, ו-Claude בודק שהמטלה בוצעה.',check:`האם רואים שהמטלה "${n}" בוצעה כמו שצריך?`};
+}
+function openCam(c){
+  camChore=c;camFile=null;$('#camS').textContent=photoRule(c).tip;
+  $('#camT').textContent='צילום לאישור: '+c.name;
+  $('#camImg').hidden=true;$('#camV').hidden=true;$('#camGo').hidden=true;$('#camIn').value='';
+  $('#cam').hidden=false;
+}
+$('#camIn').addEventListener('change',e=>{
+  const f=e.target.files?.[0]; if(!f)return; camFile=null; camHash='';
+  const v=$('#camV'), go=$('#camGo'), img=$('#camImg');
+  /* anti-cheat: a photo just taken is minutes old; a gallery photo usually isn't */
+  if(f.lastModified&&Date.now()-f.lastModified>10*60e3){img.hidden=true;go.hidden=true;v.hidden=false;v.textContent='אפשר רק תמונה שצולמה עכשיו, לא מהגלריה. צלמו את הכיור שוב.';e.target.value='';return}
+  camFile=f; img.src=URL.createObjectURL(f); img.hidden=false;
+  go.hidden=false; go.disabled=false; go.textContent='שליחה לאישור'; v.hidden=true;
+});
+$('#camX').addEventListener('click',()=>{$('#cam').hidden=true});
+$('#camGo').addEventListener('click',async()=>{
+  const v=$('#camV'), go=$('#camGo'), c=camChore; if(!camFile||!c)return;
+  v.hidden=false;
+  if(!sample){v.textContent='אישור תמונה על ידי Claude לא זמין כרגע בטלפון הזה. נסו שוב מהאפליקציה של Claude כשאתם מחוברים.';return}
+  go.disabled=true; go.textContent='Claude בודק…'; v.textContent='Claude מסתכל על התמונה…';
+  try{
+    try{const buf=await camFile.arrayBuffer();camHash=[...new Uint8Array(await crypto.subtle.digest('SHA-256',buf))].slice(0,12).map(x=>x.toString(16).padStart(2,'0')).join('')}catch(_){camHash=''}
+    if(camHash&&dones().some(d=>d.h===camHash)){v.textContent='התמונה הזאת כבר שימשה פעם. צלמו תמונה חדשה.';go.disabled=false;go.textContent='שליחה לאישור';go.hidden=true;return}
+    const r=await sample.json(`אתה שופט הוגן וחביב באפליקציה משפחתית למטלות הבית. המטלה: "${c.name}". בן/בת הבית צילמו את התוצאה כדי לקבל נקודות.
+בדוק בתמונה: ${photoRule(c).check} תהיה הוגן: לכלוך קטן זה בסדר, אבל תמונה שלא מראה שהמטלה בוצעה, או שלא קשורה למטלה, לא מאושרת. דחה גם צילום של מסך, צילום מסך, תמונה מהאינטרנט או תמונה שנראית כמו צילום של תמונה אחרת: מאשרים רק צילום אמיתי של המטבח עכשיו.
+החזר JSON בלבד בצורה: {"ok": true או false, "msg": "משפט קצר ומעודד בעברית שמסביר את ההחלטה"}`,{images:[camFile],cache:false});
+    if(r&&r.ok===true){
+      v.textContent='אושר! '+String(r.msg||''); record(c,camHash); go.hidden=true;
+      setTimeout(()=>{$('#cam').hidden=true},1800);
+    }else{
+      v.textContent='עוד לא מאושר: '+String(r?.msg||'לא הצלחתי לראות כיור נקי.')+' אפשר לסדר ולצלם שוב.';
+      go.disabled=false; go.textContent='שליחה שוב';
+    }
+  }catch(e){
+    go.disabled=false; go.textContent='שליחה שוב';
+    v.textContent=e?.code==='not_granted'?'צריך לאשר ל-Claude לבדוק תמונות כדי לקבל נקודות על המטלה הזאת.'
+      :e?.code==='rate_limited'?'יותר מדי בקשות כרגע. נסו שוב בעוד כמה דקות.'
+      :e?.code==='image_rejected'?'התמונה לא נקלטה. נסו תמונה אחרת.'
+      :e?.code==='images_unavailable'?'אישור תמונות לא זמין בתצוגה הזאת.'
+      :'משהו השתבש בבדיקה. נסו שוב.';
+  }
+});
+
+/* who am I */
+function drawEmo(){
+  const m=mem(me);$('#emoBox').hidden=!m;if(!m)return;
+  $('#emo').innerHTML=EMOJI.map(e=>`<button type="button" data-emo="${e}" aria-label="אימוג׳י ${e}" aria-pressed="${m.emoji===e}">${e}</button>`).join('');
+}
+function openWho(){
+  drawEmo();
+  $('#pick').innerHTML=members().map(m=>`<button data-me="${esc(m.id)}"><span class="av" style="--m:${esc(m.color)}">${esc(ini(m.id))}</span>${esc(m.name)}</button>`).join('')||'<p class="small">עוד אין בני בית.</p>';
+  $('#who').hidden=false;
+}
+$('#meBtn').addEventListener('click',openWho);
+$('#whoOk').addEventListener('click',()=>{$('#who').hidden=true});
+$('#emo').addEventListener('click',e=>{
+  const b=e.target.closest('[data-emo]'); if(!b||!S.members[me])return;
+  api.set('profiles',me,{...(S.profiles[me]||{}),emoji:b.dataset.emo});
+  setTimeout(()=>{drawEmo();document.querySelectorAll('#pick [data-me]').forEach(x=>{const mm=mem(x.dataset.me);x.querySelector('.av').textContent=ini(x.dataset.me)})},50);
+});
+$('#pick').addEventListener('click',e=>{
+  const b=e.target.closest('[data-me]'); if(!b)return;
+  me=b.dataset.me; try{localStorage.setItem('chores.me',me)}catch(_){}
+  render(); drawEmo();
+  document.querySelectorAll('#pick [data-me]').forEach(x=>x.classList.toggle('sel',x.dataset.me===me));
+  $('#emoBox').scrollIntoView({behavior:'smooth',block:'nearest'});
+});
+
+/* clicks */
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button'); if(!t)return;
+  if(t.dataset.tab){tab=t.dataset.tab;delArm='';render();scrollTo({top:0});return}
+  if(t.dataset.done){tapDone(t.dataset.done);return}
+  if(t.dataset.thx){const k=t.dataset.thx,d=S.done[k];if(!d||!me||d.by===me)return;api.set('thanks',k+'~'+me,{k,to:d.by,from:me,d:today(),at:Date.now()});pop(1,'תודה נשלחה ל'+(mem(d.by)?.name||''));return}
+  if(t.dataset.swap){openSwap(t.dataset.swap);return}
+  if(t.dataset.swapto){const c={id:swapC,...S.chores[swapC]};if(!S.chores[swapC])return;const p=period(c);api.set('swaps',doneKey(c,p),{k:doneKey(c,p),c:c.id,d:p.start,from:me,to:t.dataset.swapto,st:'p',at:Date.now()});$('#swapS').hidden=true;return}
+  if(t.dataset.swapok||t.dataset.swapno){const k=t.dataset.swapok||t.dataset.swapno,w=S.swaps[k];if(!w||w.to!==me)return;api.set('swaps',k,{...w,st:t.dataset.swapok?'ok':'no'});if(t.dataset.swapok)pop(0,'תודה שעזרת! המטלה עכשיו בתור שלך');return}
+  if(t.dataset.fresh){try{localStorage.setItem('chores.fresh',t.dataset.fresh)}catch(e){}celebrate();render();return}
+  if(t.id==='swapX'){$('#swapS').hidden=true;return}
+  if(t.dataset.off){const ch=champion();if(!S.members[me]||!ch||ch.id!==me)return;api.set('profiles',me,{...(S.profiles[me]||{}),off:{m:ch.mk,from:today()}});celebrate();return}
+  if(t.dataset.delm){const k='m'+t.dataset.delm;if(delArm!==k){delArm=k;render();return}delArm='';api.del('members',t.dataset.delm);return}
+  if(t.dataset.delc){const k='c'+t.dataset.delc;if(delArm!==k){delArm=k;render();return}delArm='';api.del('chores',t.dataset.delc);return}
+  if(t.dataset.delp){const l=prizes().filter((_,i)=>i!==+t.dataset.delp);api.set('config','prizes',{...(S.config.prizes||{}),list:l});return}
+  if(t.id==='addM'){const n=$('#newM').value.trim();if(!n)return;const ms=members();const pal=['#ff3d6b','#3b82f6','#9b5cf6','#22a06b','#f59e0b','#0ea5b7','#f97316'];api.set('members',uid(),{name:n,color:pal[ms.length%pal.length],o:ms.length?Math.max(...ms.map(m=>m.o|0))+1:0});$('#newM').value='';return}
+  if(t.id==='addC'){const n=$('#newC').value.trim();if(!n)return;const cs=chores();api.set('chores',uid(),{name:n,freq:+$('#newCF').value||1,pts:Math.max(1,+$('#newCP').value||5),photo:false,hint:'',o:cs.length?Math.max(...cs.map(c=>c.o|0))+1:0});$('#newC').value='';return}
+  if(t.id==='addP'){const n=$('#newP').value.trim();if(!n)return;api.set('config','prizes',{...(S.config.prizes||{}),list:[...prizes(),{name:n,pts:Math.max(1,+$('#newPP').value||100)}].sort((a,b)=>a.pts-b.pts)});$('#newP').value='';return}
+});
+document.addEventListener('change',e=>{
+  const el=e.target;
+  if(el.dataset.md!==undefined){const m=S.members[el.dataset.id];if(!m)return;const all=Array.isArray(m.days)&&m.days.length?m.days:[0,1,2,3,4,5,6];let d=el.checked?[...new Set([...all,+el.dataset.md])]:all.filter(x=>x!==+el.dataset.md);if(!d.length){el.checked=true;return}d.sort();api.set('members',el.dataset.id,{...m,days:d.length===7?[]:d});return}
+  if(el.dataset.mboost!==undefined){const m=S.members[el.dataset.id];if(!m)return;api.set('members',el.dataset.id,{...m,boost:+el.value||1});return}
+  if(el.dataset.grand!==undefined){api.set('config','prizes',{...(S.config.prizes||{}),list:prizes(),grand:el.value.trim()});return}
+  if(el.dataset.mmax!==undefined){const m=S.members[el.dataset.id];if(!m)return;api.set('members',el.dataset.id,{...m,max:+el.value||0});return}
+  if(el.dataset.mf){const m=S.members[el.dataset.id];if(!m)return;const v=el.value.trim();if(!v)return;api.set('members',el.dataset.id,{...m,[el.dataset.mf]:v});return}
+  if(el.dataset.cf){const c=S.chores[el.dataset.id];if(!c)return;const f=el.dataset.cf;let v=f==='photo'?el.checked:f==='freq'||f==='pts'?Math.max(1,+el.value||1):el.value.trim();if(f==='name'&&!v)return;api.set('chores',el.dataset.id,{...c,[f]:v});return}
+  if(el.dataset.pf){const l=prizes().map(p=>({...p}));const i=+el.dataset.i;if(!l[i])return;l[i][el.dataset.pf]=el.dataset.pf==='pts'?Math.max(1,+el.value||1):el.value.trim();api.set('config','prizes',{...(S.config.prizes||{}),list:l});return}
+});
+document.addEventListener('focusout',()=>{setTimeout(()=>{if(pendingRender)render()},50)});
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+
+/* ---------- storage ---------- */
+function goLocal(){
+  try{const s=JSON.parse(localStorage.getItem('chores.data')||'null');if(s)S={members:{},chores:{},done:{},config:{},...s}}catch(e){}
+  const save=()=>{try{localStorage.setItem('chores.data',JSON.stringify(S))}catch(e){}};
+  api={set:(c,id,d)=>{S[c]={...S[c],[id]:d};save();render()},del:(c,id)=>{const o={...S[c]};delete o[id];S[c]=o;save();render()}};
+  live=true; owner=true; note('לא הצלחנו להתחבר לשמירה המשותפת, אז הנתונים נשמרים כרגע רק בטלפון הזה.'); render();
+  if(!me&&members().length)openWho();
+}
+async function connect(){
+  if(!window.claude?.use){goLocal();return}
+  let db=null;
+  try{db=await claude.use('db')}catch(e){db=null}
+  if(!db){goLocal();return}
+  const got={}, colls=['members','chores','done','config','profiles','thanks','swaps'];
+  const timer=setTimeout(()=>{if(!live&&!chores().length)note('הנתונים עדיין לא נטענו. בדקו את החיבור לאינטרנט.')},10000);
+  const fail=e=>{note(e?.code==='invalid_argument'?'אין לך הרשאה לשמור. בקשו מבעל/ת האפליקציה להזמין אתכם כעורכים.':e?.code==='quota_exceeded'?'המקום לשמירה נגמר.':'השמירה נכשלה. נסו שוב.')};
+  api={set:(c,id,d)=>db.doc(c+'/'+id).set(d).catch(fail),del:(c,id)=>db.doc(c+'/'+id).delete().catch(fail)};
+  colls.forEach(c=>db.collection(c).onSnapshot(snap=>{
+    const o={}; snap.docs.forEach(d=>{o[d.id]=d.data()}); S[c]=o;
+    if(!snap.metadata.fromCache)got[c]=true;
+    if(got.members&&got.chores&&!live){live=true;clearTimeout(timer);note('');if(!me||!mem(me))openWho()}
+    render();
+  },e=>{clearTimeout(timer);note('לא ניתן לטעון את הנתונים המשותפים כרגע.')}));
+  try{const u=await claude.use('user');owner=!!(await u?.isOwner());render()}catch(e){}
+  try{sample=await claude.use('sample')}catch(e){sample=null}
+}
+
+const hot=window.claude?.hot;
+function start(d){if(d&&d.tab)tab=d.tab;render();connect()}
+hot?.snapshot?.(()=>({tab}));
+hot?.ready?hot.ready(start):start(hot?.data??{});
+setInterval(()=>{if(!document.hidden)render()},60000);
+}
+</script>
+</body>
+</html>
