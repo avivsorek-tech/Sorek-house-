@@ -1,0 +1,12 @@
+{
+  "name": "chores-notify",
+  "private": true,
+  "type": "module",
+  "description": "Sends the chores app's push notifications. Run by a scheduled GitHub Action.",
+  "scripts": { "start": "node notify.mjs" },
+  "dependencies": {
+    "firebase-admin": "^13.4.0",
+    "jsdom": "^26.1.0",
+    "web-push": "^3.6.7"
+  }
+}

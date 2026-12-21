@@ -1,0 +1,118 @@
+/* Sends push notifications for every family in the shared database.
+   Runs every 10 minutes from .github/workflows/notify.yml, in Israel time (TZ=Asia/Jerusalem).
+
+   - Parents: a photo is waiting for approval.
+   - The sender: their photo was approved or not approved.
+   - Everyone else: someone finished a chore.
+   - A swap request to the person it was sent to.
+   - 17:00, and again at 20:00 if still not done: "your turn today".
+   Each member's notification rule (all days / weekend only / off) is set in the app's settings. */
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import admin from 'firebase-admin';
+import webpush from 'web-push';
+import { JSDOM, VirtualConsole } from 'jsdom';
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const root = path.join(here, '..');
+const DRY = process.argv.includes('--dry');
+const REMINDERS = [17, 20];          // hours, Israel time
+const RECENT = 3 * 3600e3;           // ignore events older than this (e.g. after a long outage)
+const WEEKEND = [5, 6];              // Friday, Saturday
+const COLLS = ['members', 'chores', 'done', 'config', 'profiles', 'thanks', 'swaps', 'pending', 'subs'];
+
+const sa = process.env.FIREBASE_SERVICE_ACCOUNT, vapidPriv = process.env.VAPID_PRIVATE_KEY;
+if (!sa || !vapidPriv) { console.log('Secrets are not set yet, nothing to do.'); process.exit(0); }
+const cfgText = fs.readFileSync(path.join(root, 'firebase-config.js'), 'utf8');
+const vapidPub = cfgText.match(/VAPID_PUBLIC_KEY\s*=\s*"([^"]+)"/)[1];
+webpush.setVapidDetails('https://github.com/avivsorek-tech/sorek-house-', vapidPub, vapidPriv);
+admin.initializeApp({ credential: admin.credential.cert(JSON.parse(sa)) });
+const db = admin.firestore();
+const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+
+const now = Date.now(), d = new Date(), hour = d.getHours(), dow = d.getDay();
+const ymd = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+
+/* Run the app's own code on the family's data, so "whose turn is it" is exactly what the app shows. */
+function logicFor(S) {
+  const vc = new VirtualConsole();
+  const dom = new JSDOM(html, {
+    url: 'https://example.invalid/', runScripts: 'dangerously', virtualConsole: vc, pretendToBeVisual: true,
+    beforeParse(w) {
+      w.localStorage.setItem('chores.data', JSON.stringify(S));
+      w.matchMedia = w.matchMedia || (() => ({ matches: false, addEventListener() {}, removeEventListener() {} }));
+    },
+  });
+  const L = dom.window.choresLogic;
+  if (!L) throw new Error('app logic not found');
+  return { L, close: () => dom.window.close() };
+}
+
+async function family(ref) {
+  const S = {};
+  await Promise.all(COLLS.map(async c => {
+    const snap = await ref.collection(c).get();
+    S[c] = {}; snap.forEach(x => { S[c][x.id] = x.data(); });
+  }));
+  const sentSnap = await ref.collection('notified').get();
+  const sent = new Set(sentSnap.docs.map(x => x.id));
+  const member = id => ({ ...(S.members[id] || {}), ...(S.profiles[id] || {}) });
+  const name = id => member(id).name || 'מישהו';
+  const chore = id => S.chores[id]?.name || 'מטלה';
+  const allowed = id => { const r = member(id).ntf || 'all'; return r === 'all' || (r === 'weekend' && WEEKEND.includes(dow)); };
+  const subs = Object.entries(S.subs);
+  const out = [];   // {key, subs:[[id,sub]], msg}
+  /* every event is marked as handled even when nobody gets it (e.g. weekend-only on a weekday), so it isn't sent later */
+  const queue = (key, targets, msg) => { if (!sent.has(key)) out.push({ key, targets, msg }); };
+  const toMember = id => allowed(id) ? subs.filter(([, s]) => s.m === id) : [];
+  const toParents = () => subs.filter(([, s]) => s.parent && allowed(s.m));
+  const toAllBut = id => subs.filter(([, s]) => s.m !== id && S.members[s.m] && allowed(s.m));
+
+  for (const [k, q] of Object.entries(S.pending)) {
+    if (now - (q.at || 0) > RECENT) continue;
+    if (!q.no) queue(`p_${k}_${q.at}`, toParents(), { title: '📷 תמונה לאישור', body: `${name(q.by)} שלח/ה תמונה של "${chore(q.c)}"`, tag: 'p' + k });
+    else queue(`n_${k}_${q.at}`, toMember(q.by), { title: 'התמונה לא אושרה', body: `"${chore(q.c)}"${q.why ? ': ' + q.why : ''}. אפשר לצלם שוב.`, tag: 'n' + k });
+  }
+  for (const [k, x] of Object.entries(S.done)) {
+    if (now - (x.at || 0) > RECENT) continue;
+    if (x.photo) queue(`a_${k}`, toMember(x.by), { title: '✅ התמונה אושרה!', body: `"${chore(x.c)}" · +${x.p | 0} נקודות`, tag: 'a' + k });
+    queue(`d_${k}`, toAllBut(x.by), { title: '🎉 מטלה בוצעה', body: `${name(x.by)} סיים/ה את "${chore(x.c)}"`, tag: 'd' + k });
+  }
+  for (const [k, w] of Object.entries(S.swaps)) {
+    if (w.st !== 'p' || now - (w.at || 0) > RECENT) continue;
+    queue(`s_${k}_${w.at}`, toMember(w.to), { title: '🔁 בקשת החלפה', body: `${name(w.from)} מבקש/ת שתעשה/י את "${chore(S.swaps[k].c)}"`, tag: 's' + k });
+  }
+  const slot = REMINDERS.filter(h => hour >= h && hour < h + 2).pop();
+  if (slot !== undefined) {
+    const { L, close } = logicFor(S);
+    try {
+      for (const c of L.chores()) {
+        const who = L.turnOf(c);
+        if (!who || S.done[L.doneKey(c, L.period(c))]) continue;
+        const key = `r_${ymd}_${slot}_${c.id}`;
+        queue(key, toMember(who), { title: slot >= 20 ? '⏰ עוד לא מאוחר' : '🧹 התור שלך היום', body: slot >= 20 ? `"${c.name}" עדיין מחכה לך` : `היום התור שלך: "${c.name}"`, tag: 'r' + c.id });
+      }
+    } finally { close(); }
+  }
+
+  for (const { key, targets, msg } of out) {
+    if (DRY) { console.log(ref.id, key, targets.map(([, s]) => s.m), msg); continue; }
+    for (const [sid, s] of targets) {
+      try { await webpush.sendNotification(s.sub, JSON.stringify(msg), { TTL: 6 * 3600, urgency: 'high' }); }
+      catch (e) {
+        if (e.statusCode === 404 || e.statusCode === 410) await ref.collection('subs').doc(sid).delete();
+        else console.warn('push failed', e.statusCode || e.message);
+      }
+    }
+    await ref.collection('notified').doc(key).set({ at: now });
+  }
+  /* forget old markers */
+  for (const x of sentSnap.docs) if (now - (x.data().at || 0) > 7 * 864e5 && !DRY) await x.ref.delete();
+  console.log(`${ref.id.slice(0, 3)}…: ${out.length} notifications`);
+}
+
+const fams = await db.collection('families').listDocuments();
+for (const f of fams) {
+  try { await family(f); } catch (e) { console.error('family failed', e); process.exitCode = 1; }
+}

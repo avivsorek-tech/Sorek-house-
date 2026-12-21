@@ -1,0 +1,12 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Each family has its own space, reachable only by knowing its long family code.
+    // Nobody can list the families, so a family's data can't be found without its code.
+    match /families/{fam}/{coll}/{id} {
+      allow read, write: if request.auth != null
+        && fam.size() >= 10
+        && coll in ['members', 'chores', 'done', 'config', 'profiles', 'thanks', 'swaps', 'pending', 'subs'];
+    }
+  }
+}

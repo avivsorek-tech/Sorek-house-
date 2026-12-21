@@ -4,7 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>מטלות הבית</title>
-<meta name="claude:search" content="אפליקציה משפחתית לחלוקת מטלות הבית בעברית. כל אחד בוחר את שמו, רואה את המטלות של היום ואת התור המוצע לו, מסמן מה עשה וצובר נקודות, רצף ימים ורמות. יש טבלת ניקוד עם פרסים כל חודשיים, ואישור תמונה על ידי Claude למטלות שדורשות צילום. נראית כמו לוח מטלות צבעוני עם כרטיסים וטבלת אלופים.">
+<meta name="theme-color" content="#0a0e15">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="מטלות הבית">
+<script src="firebase-config.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
@@ -114,6 +122,12 @@ input.n{width:80px}
 .pick button.sel{border-color:var(--acc);box-shadow:0 0 16px rgba(255,79,216,.35)}
 .pick .av{width:54px;height:54px;font-size:26px}
 .photo{width:100%;border-radius:18px;margin-top:14px;max-height:260px;object-fit:cover}
+.appr{display:grid;gap:12px;margin-bottom:18px}
+.apc{background:linear-gradient(160deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:22px;padding:12px}
+.apc img{width:100%;max-height:320px;object-fit:cover;border-radius:16px;margin:8px 0;display:block}
+.chip.wait{color:var(--gold)}.chip.no{color:#ff7a7a}
+.fam{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.fam input{flex:1 1 160px;direction:ltr;text-align:center;letter-spacing:2px;text-transform:uppercase}
+.pinIn{width:100%;font-size:28px;text-align:center;letter-spacing:10px;direction:ltr;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px;margin-top:10px}
 .verdict{margin-top:12px;padding:12px 14px;border-radius:16px;background:var(--soft)}
 .pop{position:fixed;inset-inline:0;top:36%;text-align:center;font-size:76px;font-weight:800;color:var(--lime);pointer-events:none;z-index:30;animation:pop 1.8s ease-out forwards;text-shadow:0 0 24px rgba(182,255,59,.7)}
 .pop small{display:block;font-size:20px;color:#fff;font-weight:700;text-shadow:0 0 10px rgba(0,0,0,.6)}
@@ -209,13 +223,35 @@ input.n{width:80px}
       <div class="emo" id="emo"></div>
       <button class="btn" id="whoOk" type="button" style="margin-top:14px">סיום</button>
     </div>
+    <div class="row" style="margin-top:22px"><button class="btn ghost" id="bellBtn" type="button" hidden>🔔 הפעלת התראות</button><button class="btn ghost" id="parentBtn" type="button">🔒 מצב הורה</button></div>
+    <p class="small" id="bellS" hidden></p>
+  </div>
+</div>
+
+<div class="overlay" id="pin" hidden role="dialog" aria-modal="true" aria-labelledby="pinT">
+  <div class="sheet">
+    <h3 id="pinT">מצב הורה</h3>
+    <p class="small" id="pinS"></p>
+    <input class="pinIn" id="pinIn" type="password" inputmode="numeric" autocomplete="off" maxlength="8" aria-label="קוד הורה">
+    <div class="verdict" id="pinV" hidden></div>
+    <div class="row" style="margin-top:14px"><button class="btn" id="pinGo" type="button">כניסה</button><button class="btn ghost" id="pinX" type="button">ביטול</button></div>
+  </div>
+</div>
+<div class="overlay" id="famS" hidden role="dialog" aria-modal="true" aria-labelledby="famT">
+  <div class="sheet">
+    <h3 id="famT">הצטרפות לבית</h3>
+    <p class="small">פותחים את קישור ההצטרפות שההורה שלח, או מקלידים כאן את קוד הבית.</p>
+    <div class="fam"><input type="text" id="famIn" placeholder="קוד הבית" autocomplete="off" autocapitalize="characters" aria-label="קוד הבית"><button class="btn" id="famGo" type="button">הצטרפות</button></div>
+    <div class="verdict" id="famV" hidden></div>
+    <p class="small" style="margin-top:22px">הורה שמקים את האפליקציה בפעם הראשונה?</p>
+    <button class="btn ghost" id="famNew" type="button">יצירת בית חדש</button>
   </div>
 </div>
 
 <div class="overlay" id="cam" hidden>
   <div class="sheet">
     <h3 id="camT">צילום לאישור</h3>
-    <p class="small" id="camS">מצלמים את הכיור והמדיח אחרי שסיימתם, ו-Claude בודק שהכל נקי.</p>
+    <p class="small" id="camS">מצלמים את הכיור והמדיח אחרי שסיימתם, והתמונה נשלחת להורה לאישור.</p>
     <label class="btn hot" style="display:inline-flex;align-items:center;margin-top:10px">פתיחת המצלמה
       <input type="file" id="camIn" accept="image/*" capture="environment" hidden>
     </label>
@@ -246,9 +282,12 @@ const CAM='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-wid
 const LEVELS=[[0,'מתחיל/ה'],[60,'עוזר/ת'],[150,'מסודר/ת'],[300,'אלוף/ת'],[500,'גיבור/ת הבית'],[800,'אגדה']];
 const FREQ=[[1,'כל יום'],[2,'כל יומיים'],[3,'כל 3 ימים'],[7,'פעם בשבוע']];
 
-let S={members:{},chores:{},done:{},config:{},profiles:{},thanks:{},swaps:{}}, owner=false;
-let camHash='', tab='today', me='', api=null, live=false, pendingRender=false, camChore=null, camFile=null, sample=null, delArm='';
-try{me=localStorage.getItem('chores.me')||''}catch(e){}
+let S={members:{},chores:{},done:{},config:{},profiles:{},thanks:{},swaps:{},pending:{}}, owner=false, parentOn=false;
+let camHash='', tab='today', me='', api=null, live=false, pendingRender=false, camChore=null, camFile=null, delArm='';
+try{me=localStorage.getItem('chores.me')||'';parentOn=localStorage.getItem('chores.parent')==='1'}catch(e){}
+/* settings are open to everyone until a parent code is set; after that only in parent mode */
+const syncOwner=()=>{owner=!S.config.admin?.h||parentOn};
+const pendings=()=>Object.entries(S.pending||{}).map(([id,d])=>({id,...d}));
 
 const members=()=>Object.entries(S.members).map(([id,d])=>({id,...d,...(S.profiles[id]||{})})).sort((a,b)=>(a.o??0)-(b.o??0));
 const chores=()=>Object.entries(S.chores).map(([id,d])=>({id,...d})).sort((a,b)=>(a.o??0)-(b.o??0));
@@ -421,6 +460,7 @@ function render(){
   if(a&&a.closest&&a.closest('#main')&&/INPUT|SELECT/.test(a.tagName)){pendingRender=true;return}
   pendingRender=false;
   $('#date').textContent=new Date().toLocaleDateString('he-IL',{weekday:'long',day:'numeric',month:'long'});
+  syncOwner();
   if(tab==='settings'&&!owner)tab='today';
   document.querySelectorAll('nav button').forEach(b=>{b.setAttribute('aria-selected',String(b.dataset.tab===tab));if(b.dataset.tab==='settings')b.hidden=!owner});
   $('nav').style.gridTemplateColumns=owner?'':'repeat(2,1fr)';
@@ -465,7 +505,10 @@ function taskRow(c){
   const left=diffD(p.end,today());
   let when=c.hint?esc(c.hint):'';
   if(c.freq>1)when+=(when?' · ':'')+(left>0?`עד ${left===1?'מחר':'בעוד '+left+' ימים'}`:'עד היום');
-  const who=d?`<span class="chip"><span class="dot" style="--m:${color(d.by)}"></span>בוצע ע״י ${esc(mem(d.by)?.name||'מישהו')}${d.by!==turn&&turn?' (עזרה!)':''}</span>`
+  const pq=!d&&S.pending?.[doneKey(c,p)];
+  const who=pq&&!pq.no?`<span class="chip wait"><span class="dot" style="--m:${color(pq.by)}"></span>📷 התמונה של ${esc(mem(pq.by)?.name||'מישהו')} בבדיקה</span>`
+    :pq&&pq.no&&pq.by===me?`<span class="chip no">התמונה לא אושרה${pq.why?': '+esc(pq.why):''}. אפשר לצלם שוב</span>`
+    :d?`<span class="chip"><span class="dot" style="--m:${color(d.by)}"></span>בוצע ע״י ${esc(mem(d.by)?.name||'מישהו')}${d.by!==turn&&turn?' (עזרה!)':''}</span>`
     :`<span class="chip"><span class="dot" style="--m:${color(turn)}"></span>התור של ${esc(mem(turn)?.name||'–')}</span>`;
   const base=c.pts|0, ic=icon(c);
   return `<li class="task${d?' done':''}${mine?' mine':''}" style="--c:${ic.c}">
@@ -523,7 +566,10 @@ function todayView(){
   }
   const doers=new Set(dones().filter(d=>d.at&&ds(new Date(d.at))===today()).map(d=>d.by).filter(id=>mem(id)));
   const msAll=members(), norm=msAll.length?`<div class="norm"><div class="avs">${msAll.map(m=>`<span class="av${doers.has(m.id)?'':' off'}" style="--m:${esc(m.color)}" title="${esc(m.name)}">${esc(ini(m.id))}</span>`).join('')}</div><span><b>${doers.size} מתוך ${msAll.length}</b> בני הבית כבר עשו מטלה היום${me&&!doers.has(me)&&doers.size?'. מצטרף/ת?':doers.size===msAll.length?'. כולם!':''}</span></div>`:'';
-  return `<div class="grid2"><section>${champ}${fresh}${asks}${warn}${norm}${head}
+  const apq=owner&&S.config.admin?.h?pendings().filter(q=>!q.no&&!S.done[q.id]):[];
+  const appr=apq.length?`<h2>תמונות לאישור (${apq.length})</h2><div class="appr">${apq.map(q=>`<div class="apc"><div class="row" style="gap:8px"><span class="av" style="--m:${color(q.by)};width:30px;height:30px;font-size:16px">${esc(ini(q.by))}</span><b>${esc(mem(q.by)?.name||'מישהו')}</b><span>${esc(S.chores[q.c]?.name||'מטלה')}</span><span class="small">· ${new Date(q.at||0).toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'})}</span></div>${q.img?`<img src="${esc(q.img)}" alt="התמונה שנשלחה">`:''}<div class="row"><button class="btn" data-pok="${esc(q.id)}">אישור (+${q.rec?.p|0})</button><button class="btn ghost" data-pno="${esc(q.id)}">לא מאושר</button></div></div>`).join('')}</div>`:'';
+  const bell=me&&pushState()==='ask'?`<div class="champ"><b>🔔 רוצים התראות?</b><span>תזכורת ב-17:00 על התור שלך, ועדכון כשמישהו מסיים מטלה.</span><button class="btn" data-bell="1">הפעלת התראות</button></div>`:me&&pushState()==='ios'?`<p class="small">🔔 כדי לקבל התראות באייפון, מוסיפים את האפליקציה למסך הבית (שיתוף ← הוספה למסך הבית) ופותחים אותה משם.</p>`:'';
+  return `<div class="grid2"><section>${appr}${bell}${champ}${fresh}${asks}${warn}${norm}${head}
     <ul class="list">${order.map(taskRow).join('')}</ul>${goals}
     <p class="small">כל אחד יכול לעשות כל מטלה ולקבל עליה נקודות. מי שעושה את התור שלו מקבל +2. רצף נשמר כל עוד לא עוברות 48 שעות בלי מטלה, ואחרי שבוע רצף כל הנקודות שווות פי 1.5.</p></section>
     <aside>${me?`<h2>התגים שלי</h2><div class="badges">${BADGES.map(b=>{const has=mb.some(x=>x.k===b.k);return `<span class="badge${has?' on':''}" title="${esc(b.d)}"><b>${esc(b.i)}</b>${esc(b.n)}<small>${esc(b.d)}</small></span>`}).join('')}</div>`:''}<h2>מה קרה לאחרונה</h2><div class="board"><ul class="list feed">${feed.length?feed.map(d=>`<li><span class="av" style="--m:${color(d.by)};width:30px;height:30px;font-size:16px">${esc(ini(d.by))}</span><span><b>${esc(mem(d.by)?.name||'מישהו')}</b> ${esc(S.chores[d.c]?.name||'מטלה')} <span class="small">· +${d.p|0} · ${esc(new Date(d.at||0).toLocaleString('he-IL',{weekday:'short',hour:'2-digit',minute:'2-digit'}))}</span></span></li>`).join(''):'<li class="small">עוד לא בוצעו מטלות. מי יהיה הראשון?</li>'}</ul></div></aside></div>`;
@@ -555,6 +601,7 @@ function settingsView(){
       <button class="btn ghost" data-delm="${esc(m.id)}">${delArm==='m'+m.id?'בטוח? להסיר':'הסרה'}</button>
       <div class="days" role="group" aria-label="ימים שבהם ${esc(m.name)} מקבל/ת תור">${['א','ב','ג','ד','ה','ו','ש'].map((l,i)=>`<label><input type="checkbox" data-md="${i}" data-id="${esc(m.id)}" ${!Array.isArray(m.days)||!m.days.length||m.days.includes(i)?'checked':''}><span>${l}</span></label>`).join('')}</div>
       <select data-mboost data-id="${esc(m.id)}" aria-label="מכפיל נקודות">${[1,1.5,2,3].map(v=>`<option value="${v}"${(+m.boost||1)===v?' selected':''}>${v===1?'נקודות רגילות':'מכפיל נקודות ×'+v}</option>`).join('')}</select>
+      <select data-mntf data-id="${esc(m.id)}" aria-label="התראות">${[['all','התראות כל יום'],['weekend','התראות רק בסופ״ש'],['off','בלי התראות']].map(([v,l])=>`<option value="${v}"${(m.ntf||'all')===v?' selected':''}>${l}</option>`).join('')}</select>
       <select data-mmax data-id="${esc(m.id)}" aria-label="מקסימום מטלות ביום">${[[0,'בלי הגבלה ביום'],[1,'עד מטלה 1 ביום'],[2,'עד 2 מטלות ביום']].map(([v,l])=>`<option value="${v}"${(m.max|0)===v?' selected':''}>${l}</option>`).join('')}</select></div>`).join('')}
     </div><p class="small">הימים המסומנים הם הימים שבהם מקבלים תור. אפשר עדיין לעשות מטלות ולקבל נקודות בכל יום.</p><div class="set">
     <div class="row"><input type="text" class="w" id="newM" placeholder="שם חדש"><button class="btn" id="addM">הוספה</button></div></div>
@@ -572,16 +619,22 @@ function settingsView(){
       <label class="row" style="gap:4px"><input type="number" class="n" min="1" value="${p.pts|0}" data-pf="pts" data-i="${i}" aria-label="נקודות">נק׳</label>
       <button class="btn ghost" data-delp="${i}">מחיקה</button></div>`).join('')}
     <div class="row"><input type="text" class="w" id="newP" placeholder="פרס חדש"><input type="number" class="n" id="newPP" value="100" min="1" aria-label="נקודות"><button class="btn" id="addP">הוספה</button></div></div>
-    <p class="small">${live?'השינויים נשמרים לכל בני הבית.':'מצב מקומי: השינויים נשמרים רק בטלפון הזה.'}</p>`;
+    <h2>הזמנת בני הבית</h2><div class="set">${fam&&cloud?`<p class="small">שולחים לכל אחד את הקישור. אחרי שפותחים אותו, מוסיפים את האפליקציה למסך הבית (באייפון: שיתוף ← הוספה למסך הבית). קוד הבית: <b dir="ltr">${esc(fam)}</b></p><div class="row"><button class="btn" data-share="1">שליחת קישור הצטרפות</button></div>`:'<p class="small">הקישור יופיע כאן אחרי חיבור לשמירה המשותפת.</p>'}</div>
+    <h2>קוד הורה</h2><div class="set"><p class="small">${S.config.admin?.h?'ההגדרות ואישור התמונות פתוחים רק במצב הורה. נכנסים ויוצאים דרך הכפתור עם השם למעלה.':'עדיין אין קוד הורה, אז כל אחד יכול לשנות הגדרות. קבעו קוד דרך הכפתור עם השם למעלה ← מצב הורה.'}</p>${S.config.admin?.h?'<div class="row"><button class="btn ghost" data-resetpin="1">שינוי קוד הורה</button></div>':''}</div>
+    <p class="small">${cloud?'השינויים נשמרים לכל בני הבית.':'מצב מקומי: השינויים נשמרים רק בטלפון הזה.'}</p>`;
 }
 
 /* ---------- actions ---------- */
 function pop(p,txt){const d=document.createElement('div');d.className='pop';d.innerHTML=(p?'<bdi dir="ltr">+'+(p|0)+'</bdi>':'')+'<small>'+esc(txt)+'</small>';document.body.append(d);setTimeout(()=>d.remove(),1900)}
-function record(c,h=''){
-  const p=period(c), key=doneKey(c,p), turn=turnOf(c), st=streak(me);
-  const before=badges(me).length, lvBefore=level(totalPts(me)).i;
+function makeRec(c,h=''){
+  const p=period(c), turn=turnOf(c), st=streak(me);
   const boost=+(mem(me)?.boost)||1, x=mult(st.days)*boost, pts=Math.round(((c.pts|0)+(turn===me?2:0))*x);
-  api.set('done',key,{d:p.start,c:c.id,by:me,at:Date.now(),p:pts,photo:!!c.photo,h,help:!!turn&&turn!==me,s:st.days});
+  return {key:doneKey(c,p),turn,st,boost,rec:{d:p.start,c:c.id,by:me,at:Date.now(),p:pts,photo:!!c.photo,h,help:!!turn&&turn!==me,s:st.days}};
+}
+function record(c,h=''){
+  const {key,turn,st,boost,rec}=makeRec(c,h), pts=rec.p;
+  const before=badges(me).length, lvBefore=level(totalPts(me)).i;
+  api.set('done',key,rec);
   const msgs=[];
   if(mult(st.days)>1)msgs.push('רצף ×1.5!');if(boost>1)msgs.push('מכפיל ×'+boost);
   if(turn===me)msgs.push('בונוס תור +2');else if(turn)msgs.push('עזרה ל'+(mem(turn)?.name||''));
@@ -609,18 +662,31 @@ function tapDone(id){
     else note(`${mem(d.by)?.name||'מישהו'} כבר סימן/ה את המטלה הזאת.`);
     return;
   }
+  const pq=S.pending?.[key];
+  if(c.photo&&pq&&!pq.no){note(`התמונה של ${mem(pq.by)?.name||'מישהו'} מחכה לאישור הורה.`);return}
   if(c.photo){openCam(c);return}
   record(c);
 }
 
-/* photo check with Claude */
+/* photo check: the photo goes to a parent, who approves it */
 function photoRule(c){
   const n=String(c.name||'');
-  if(/זבל|פח/.test(n))return {tip:'מצלמים את הפח אחרי שהוצאתם את הזבל, ו-Claude בודק שהפח ריק (ועדיף עם שקית חדשה).',check:'האם רואים פח זבל ביתי ריק, כלומר השקית המלאה הוצאה (שקית חדשה וריקה בפנים זה מצוין), או שקית זבל ליד/בתוך פח אשפה גדול בחוץ?'};
-  if(/מדיח|כלים|כיור/.test(n))return {tip:'מצלמים את הכיור והמדיח אחרי שסיימתם, ו-Claude בודק שהכל נקי.',check:'האם רואים כיור מטבח ו/או מדיח, והאם הכיור ריק מכלים מלוכלכים ונראה מסודר (המדיח סגור או מסודר)?'};
-  if(/ארגז|חול/.test(n))return {tip:'מצלמים את ארגז החול אחרי הניקוי, ו-Claude בודק שהוא נקי.',check:'האם רואים ארגז חול של חתול שנראה נקי, בלי גושים או לכלוך גלוי?'};
-  if(/אוכל|מים/.test(n))return {tip:'מצלמים את הקערות של טאו, ו-Claude בודק שיש אוכל ומים.',check:'האם רואים קערות של חיית מחמד עם אוכל ועם מים נקיים?'};
-  return {tip:'מצלמים את התוצאה, ו-Claude בודק שהמטלה בוצעה.',check:`האם רואים שהמטלה "${n}" בוצעה כמו שצריך?`};
+  if(/זבל|פח/.test(n))return {tip:'מצלמים את הפח אחרי שהוצאתם את הזבל, והתמונה נשלחת להורה לאישור.'};
+  if(/מדיח|כלים|כיור/.test(n))return {tip:'מצלמים את הכיור והמדיח אחרי שסיימתם, והתמונה נשלחת להורה לאישור.'};
+  if(/ארגז|חול/.test(n))return {tip:'מצלמים את ארגז החול אחרי הניקוי, והתמונה נשלחת להורה לאישור.'};
+  if(/אוכל|מים/.test(n))return {tip:'מצלמים את הקערות של טאו, והתמונה נשלחת להורה לאישור.'};
+  return {tip:'מצלמים את התוצאה, והתמונה נשלחת להורה לאישור.'};
+}
+/* shrink the photo so it fits in one shared record */
+async function shrink(f){
+  const url=URL.createObjectURL(f);
+  try{
+    const im=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=url});
+    const k=Math.min(1,720/Math.max(im.naturalWidth,im.naturalHeight)), cv=document.createElement('canvas');
+    cv.width=Math.round(im.naturalWidth*k);cv.height=Math.round(im.naturalHeight*k);
+    cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);
+    return cv.toDataURL('image/jpeg',.62);
+  }finally{URL.revokeObjectURL(url)}
 }
 function openCam(c){
   camChore=c;camFile=null;$('#camS').textContent=photoRule(c).tip;
@@ -638,30 +704,18 @@ $('#camIn').addEventListener('change',e=>{
 });
 $('#camX').addEventListener('click',()=>{$('#cam').hidden=true});
 $('#camGo').addEventListener('click',async()=>{
-  const v=$('#camV'), go=$('#camGo'), c=camChore; if(!camFile||!c)return;
-  v.hidden=false;
-  if(!sample){v.textContent='אישור תמונה על ידי Claude לא זמין כרגע בטלפון הזה. נסו שוב מהאפליקציה של Claude כשאתם מחוברים.';return}
-  go.disabled=true; go.textContent='Claude בודק…'; v.textContent='Claude מסתכל על התמונה…';
+  const v=$('#camV'), go=$('#camGo'), c=camChore; if(!camFile||!c||!me)return;
+  v.hidden=false; go.disabled=true; go.textContent='שולח…'; v.textContent='מכין את התמונה…';
   try{
     try{const buf=await camFile.arrayBuffer();camHash=[...new Uint8Array(await crypto.subtle.digest('SHA-256',buf))].slice(0,12).map(x=>x.toString(16).padStart(2,'0')).join('')}catch(_){camHash=''}
-    if(camHash&&dones().some(d=>d.h===camHash)){v.textContent='התמונה הזאת כבר שימשה פעם. צלמו תמונה חדשה.';go.disabled=false;go.textContent='שליחה לאישור';go.hidden=true;return}
-    const r=await sample.json(`אתה שופט הוגן וחביב באפליקציה משפחתית למטלות הבית. המטלה: "${c.name}". בן/בת הבית צילמו את התוצאה כדי לקבל נקודות.
-בדוק בתמונה: ${photoRule(c).check} תהיה הוגן: לכלוך קטן זה בסדר, אבל תמונה שלא מראה שהמטלה בוצעה, או שלא קשורה למטלה, לא מאושרת. דחה גם צילום של מסך, צילום מסך, תמונה מהאינטרנט או תמונה שנראית כמו צילום של תמונה אחרת: מאשרים רק צילום אמיתי של המטבח עכשיו.
-החזר JSON בלבד בצורה: {"ok": true או false, "msg": "משפט קצר ומעודד בעברית שמסביר את ההחלטה"}`,{images:[camFile],cache:false});
-    if(r&&r.ok===true){
-      v.textContent='אושר! '+String(r.msg||''); record(c,camHash); go.hidden=true;
-      setTimeout(()=>{$('#cam').hidden=true},1800);
-    }else{
-      v.textContent='עוד לא מאושר: '+String(r?.msg||'לא הצלחתי לראות כיור נקי.')+' אפשר לסדר ולצלם שוב.';
-      go.disabled=false; go.textContent='שליחה שוב';
-    }
+    if(camHash&&(dones().some(d=>d.h===camHash)||pendings().some(q=>q.rec?.h===camHash))){v.textContent='התמונה הזאת כבר שימשה פעם. צלמו תמונה חדשה.';go.disabled=false;go.textContent='שליחה לאישור';go.hidden=true;return}
+    const img=await shrink(camFile), {key,rec}=makeRec(c,camHash);
+    api.set('pending',key,{c:c.id,by:me,at:Date.now(),img,rec});
+    /* no need to wait for the parent: close now, the chore shows "in review" */
+    $('#cam').hidden=true; pop(0,'נשלח! התמונה בבדיקה אצל ההורה');
   }catch(e){
     go.disabled=false; go.textContent='שליחה שוב';
-    v.textContent=e?.code==='not_granted'?'צריך לאשר ל-Claude לבדוק תמונות כדי לקבל נקודות על המטלה הזאת.'
-      :e?.code==='rate_limited'?'יותר מדי בקשות כרגע. נסו שוב בעוד כמה דקות.'
-      :e?.code==='image_rejected'?'התמונה לא נקלטה. נסו תמונה אחרת.'
-      :e?.code==='images_unavailable'?'אישור תמונות לא זמין בתצוגה הזאת.'
-      :'משהו השתבש בבדיקה. נסו שוב.';
+    v.textContent='לא הצלחנו לשלוח את התמונה. נסו שוב.';
   }
 });
 
@@ -671,12 +725,47 @@ function drawEmo(){
   $('#emo').innerHTML=EMOJI.map(e=>`<button type="button" data-emo="${e}" aria-label="אימוג׳י ${e}" aria-pressed="${m.emoji===e}">${e}</button>`).join('');
 }
 function openWho(){
-  drawEmo();
+  drawEmo();drawBell();
   $('#pick').innerHTML=members().map(m=>`<button data-me="${esc(m.id)}"><span class="av" style="--m:${esc(m.color)}">${esc(ini(m.id))}</span>${esc(m.name)}</button>`).join('')||'<p class="small">עוד אין בני בית.</p>';
   $('#who').hidden=false;
 }
 $('#meBtn').addEventListener('click',openWho);
 $('#whoOk').addEventListener('click',()=>{$('#who').hidden=true});
+
+/* parent mode: a parent code locks the settings and the photo approvals */
+const pinHash=async pin=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('chores-pin:'+pin)))].map(x=>x.toString(16).padStart(2,'0')).join('');
+function setParent(on){parentOn=on;try{localStorage.setItem('chores.parent',on?'1':'')}catch(_){}drawParent();render();syncPush()}
+function drawParent(){$('#parentBtn').textContent=parentOn&&S.config.admin?.h?'🔓 יציאה ממצב הורה':'🔒 מצב הורה'}
+$('#parentBtn').addEventListener('click',()=>{
+  if(parentOn&&S.config.admin?.h){setParent(false);return}
+  const first=!S.config.admin?.h;
+  $('#pinT').textContent=first?'קביעת קוד הורה':'מצב הורה';
+  $('#pinS').textContent=first?'בוחרים קוד של 4 ספרות או יותר. רק מי שיודע את הקוד יוכל לשנות הגדרות ולאשר תמונות.':'מקלידים את קוד ההורה.';
+  $('#pinIn').value='';$('#pinV').hidden=true;$('#who').hidden=true;$('#pin').hidden=false;$('#pinIn').focus();
+});
+$('#pinX').addEventListener('click',()=>{$('#pin').hidden=true});
+$('#pinGo').addEventListener('click',async()=>{
+  const pin=$('#pinIn').value.trim(), v=$('#pinV');
+  if(!/^\d{4,8}$/.test(pin)){v.hidden=false;v.textContent='הקוד צריך להיות 4 עד 8 ספרות.';return}
+  const h=await pinHash(pin);
+  if(!S.config.admin?.h){api.set('config','admin',{h});setParent(true);$('#pin').hidden=true;pop(0,'קוד ההורה נשמר');return}
+  if(h===S.config.admin.h){setParent(true);$('#pin').hidden=true;pop(0,'מצב הורה פעיל');}
+  else{v.hidden=false;v.textContent='הקוד לא נכון.'}
+});
+
+/* family code: every family has its own private space in the shared database */
+const FAM_ABC='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const newFam=()=>[...crypto.getRandomValues(new Uint8Array(12))].map(x=>FAM_ABC[x%32]).join('');
+const cleanFam=s=>String(s||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+let fam='';
+try{fam=localStorage.getItem('chores.family')||''}catch(_){}
+function readJoin(){const m=location.hash.match(/(?:^#|&)join=([A-Za-z0-9-]+)/);if(!m)return false;const f=cleanFam(m[1]);history.replaceState(null,'',location.pathname+location.search);if(f.length<10||f===fam)return false;fam=f;try{localStorage.setItem('chores.family',fam)}catch(_){}return true}
+readJoin();
+addEventListener('hashchange',()=>{if(readJoin()){$('#famS').hidden=true;S={members:{},chores:{},done:{},config:{},profiles:{},thanks:{},swaps:{},pending:{},subs:{}};connect()}});
+const joinLink=()=>location.origin+location.pathname+'#join='+fam;
+function useFam(f){fam=f;try{localStorage.setItem('chores.family',f)}catch(_){}$('#famS').hidden=true;connect()}
+$('#famGo').addEventListener('click',()=>{const f=cleanFam($('#famIn').value);if(f.length<10){const v=$('#famV');v.hidden=false;v.textContent='הקוד קצר מדי. בדקו אותו שוב.';return}useFam(f)});
+$('#famNew').addEventListener('click',()=>askThen('ליצור בית חדש וריק? רק הורה שמקים את האפליקציה בפעם הראשונה צריך לעשות את זה.',()=>useFam(newFam())));
 $('#emo').addEventListener('click',e=>{
   const b=e.target.closest('[data-emo]'); if(!b||!S.members[me])return;
   api.set('profiles',me,{...(S.profiles[me]||{}),emoji:b.dataset.emo});
@@ -685,6 +774,7 @@ $('#emo').addEventListener('click',e=>{
 $('#pick').addEventListener('click',e=>{
   const b=e.target.closest('[data-me]'); if(!b)return;
   me=b.dataset.me; try{localStorage.setItem('chores.me',me)}catch(_){}
+  syncPush();
   render(); drawEmo();
   document.querySelectorAll('#pick [data-me]').forEach(x=>x.classList.toggle('sel',x.dataset.me===me));
   $('#emoBox').scrollIntoView({behavior:'smooth',block:'nearest'});
@@ -694,7 +784,12 @@ $('#pick').addEventListener('click',e=>{
 document.addEventListener('click',e=>{
   const t=e.target.closest('button'); if(!t)return;
   if(t.dataset.tab){tab=t.dataset.tab;delArm='';render();scrollTo({top:0});return}
+  if(t.dataset.bell){enablePush();return}
+  if(t.dataset.share){const url=joinLink();if(navigator.share)navigator.share({title:'מטלות הבית',text:'הצטרפות לאפליקציית מטלות הבית שלנו',url}).catch(()=>{});else navigator.clipboard?.writeText(url).then(()=>pop(0,'הקישור הועתק'),()=>prompt('העתיקו את הקישור:',url));return}
+  if(t.dataset.resetpin&&owner){askThen('למחוק את קוד ההורה הנוכחי ולבחור חדש?',()=>{api.del('config','admin');setTimeout(()=>$('#parentBtn').click(),100)});return}
   if(t.dataset.done){tapDone(t.dataset.done);return}
+  if(t.dataset.pok&&owner){const k=t.dataset.pok,q=S.pending[k];if(!q)return;if(!S.done[k]&&q.rec)api.set('done',k,{...q.rec,at:Date.now()});api.del('pending',k);pop(q.rec?.p|0,'אושר ל'+(mem(q.by)?.name||''));return}
+  if(t.dataset.pno&&owner){const k=t.dataset.pno,q=S.pending[k];if(!q)return;const why=(prompt('מה חסר? (לא חובה)')||'').trim().slice(0,80);api.set('pending',k,{c:q.c,by:q.by,at:q.at,no:true,why});return}
   if(t.dataset.thx){const k=t.dataset.thx,d=S.done[k];if(!d||!me||d.by===me)return;api.set('thanks',k+'~'+me,{k,to:d.by,from:me,d:today(),at:Date.now()});pop(1,'תודה נשלחה ל'+(mem(d.by)?.name||''));return}
   if(t.dataset.swap){openSwap(t.dataset.swap);return}
   if(t.dataset.swapto){const c={id:swapC,...S.chores[swapC]};if(!S.chores[swapC])return;const p=period(c);api.set('swaps',doneKey(c,p),{k:doneKey(c,p),c:c.id,d:p.start,from:me,to:t.dataset.swapto,st:'p',at:Date.now()});$('#swapS').hidden=true;return}
@@ -714,6 +809,7 @@ document.addEventListener('change',e=>{
   if(el.dataset.md!==undefined){const m=S.members[el.dataset.id];if(!m)return;const all=Array.isArray(m.days)&&m.days.length?m.days:[0,1,2,3,4,5,6];let d=el.checked?[...new Set([...all,+el.dataset.md])]:all.filter(x=>x!==+el.dataset.md);if(!d.length){el.checked=true;return}d.sort();api.set('members',el.dataset.id,{...m,days:d.length===7?[]:d});return}
   if(el.dataset.mboost!==undefined){const m=S.members[el.dataset.id];if(!m)return;api.set('members',el.dataset.id,{...m,boost:+el.value||1});return}
   if(el.dataset.grand!==undefined){api.set('config','prizes',{...(S.config.prizes||{}),list:prizes(),grand:el.value.trim()});return}
+  if(el.dataset.mntf!==undefined){const m=S.members[el.dataset.id];if(!m)return;api.set('members',el.dataset.id,{...m,ntf:el.value});return}
   if(el.dataset.mmax!==undefined){const m=S.members[el.dataset.id];if(!m)return;api.set('members',el.dataset.id,{...m,max:+el.value||0});return}
   if(el.dataset.mf){const m=S.members[el.dataset.id];if(!m)return;const v=el.value.trim();if(!v)return;api.set('members',el.dataset.id,{...m,[el.dataset.mf]:v});return}
   if(el.dataset.cf){const c=S.chores[el.dataset.id];if(!c)return;const f=el.dataset.cf;let v=f==='photo'?el.checked:f==='freq'||f==='pts'?Math.max(1,+el.value||1):el.value.trim();if(f==='name'&&!v)return;api.set('chores',el.dataset.id,{...c,[f]:v});return}
@@ -722,37 +818,91 @@ document.addEventListener('change',e=>{
 document.addEventListener('focusout',()=>{setTimeout(()=>{if(pendingRender)render()},50)});
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 
+/* ---------- push notifications ---------- */
+const b64u=s=>{const p='='.repeat((4-s.length%4)%4),b=atob((s+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(b,c=>c.charCodeAt(0))};
+const isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+function pushState(){
+  if(!cloud||!window.VAPID_PUBLIC_KEY)return 'off';
+  if(!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window))return isIOS&&!standalone?'ios':'off';
+  if(Notification.permission==='granted')return 'on';
+  if(Notification.permission==='denied')return 'denied';
+  return 'ask';
+}
+const subId=async ep=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(ep)))].slice(0,16).map(x=>x.toString(16).padStart(2,'0')).join('');
+/* save this phone's subscription with who uses it, so the server knows whom to notify */
+async function syncPush(){
+  if(pushState()!=='on'||!me)return;
+  try{
+    const reg=await navigator.serviceWorker.ready;
+    let sub=await reg.pushManager.getSubscription();
+    if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(window.VAPID_PUBLIC_KEY)});
+    const id=await subId(sub.endpoint), cur=S.subs?.[id], parent=!!(parentOn&&S.config.admin?.h);
+    if(!cur||cur.m!==me||!!cur.parent!==parent)api.set('subs',id,{sub:JSON.parse(JSON.stringify(sub)),m:me,parent,at:Date.now()});
+  }catch(e){}
+}
+async function enablePush(){
+  if(pushState()==='ios'){note('כדי לקבל התראות באייפון, מוסיפים את האפליקציה למסך הבית ופותחים אותה משם.');return}
+  try{await Notification.requestPermission()}catch(e){}
+  if(Notification.permission==='granted'){await syncPush();pop(0,'ההתראות הופעלו')}
+  else note('ההתראות חסומות. אפשר להפעיל אותן בהגדרות הטלפון.');
+  drawBell();render();
+}
+function drawBell(){
+  const st=pushState(), b=$('#bellBtn'), t=$('#bellS');
+  b.hidden=st!=='ask'; t.hidden=!(st==='ios'||st==='on'||st==='denied');
+  t.textContent=st==='on'?'🔔 ההתראות פעילות בטלפון הזה.':st==='denied'?'ההתראות חסומות בטלפון הזה. אפשר להפעיל אותן בהגדרות הטלפון.':'כדי לקבל התראות באייפון, מוסיפים את האפליקציה למסך הבית ופותחים אותה משם.';
+}
+$('#bellBtn').addEventListener('click',enablePush);
+
 /* ---------- storage ---------- */
-function goLocal(){
-  try{const s=JSON.parse(localStorage.getItem('chores.data')||'null');if(s)S={members:{},chores:{},done:{},config:{},...s}}catch(e){}
+let cloud=false, unsubs=[], subsSynced=false;
+function goLocal(why){
+  try{const s=JSON.parse(localStorage.getItem('chores.data')||'null');if(s)S={members:{},chores:{},done:{},config:{},profiles:{},thanks:{},swaps:{},pending:{},...s}}catch(e){}
   const save=()=>{try{localStorage.setItem('chores.data',JSON.stringify(S))}catch(e){}};
   api={set:(c,id,d)=>{S[c]={...S[c],[id]:d};save();render()},del:(c,id)=>{const o={...S[c]};delete o[id];S[c]=o;save();render()}};
-  live=true; owner=true; note('לא הצלחנו להתחבר לשמירה המשותפת, אז הנתונים נשמרים כרגע רק בטלפון הזה.'); render();
+  live=true; note(why||'השמירה המשותפת עדיין לא הוגדרה, אז הנתונים נשמרים כרגע רק בטלפון הזה.'); render();
   if(!me&&members().length)openWho();
 }
+let fb=null;
+async function loadFirebase(cfg){
+  if(fb)return fb;
+  const V='13.5.1', u=m=>`https://www.gstatic.com/firebasejs/${V}/firebase-${m}.js`;
+  const [A,F,Au]=await Promise.all([import(u('app')),import(u('firestore')),import(u('auth'))]);
+  const app=A.initializeApp(cfg);
+  let db;
+  try{db=F.initializeFirestore(app,{ignoreUndefinedProperties:true,localCache:F.persistentLocalCache({tabManager:F.persistentMultipleTabManager()})})}
+  catch(e){db=F.initializeFirestore(app,{ignoreUndefinedProperties:true})}
+  const auth=Au.getAuth(app);
+  await auth.authStateReady();
+  return fb={F,db,auth,Au};
+}
 async function connect(){
-  if(!window.claude?.use){goLocal();return}
-  let db=null;
-  try{db=await claude.use('db')}catch(e){db=null}
-  if(!db){goLocal();return}
-  const got={}, colls=['members','chores','done','config','profiles','thanks','swaps'];
+  const cfg=window.FIREBASE_CONFIG;
+  if(!cfg||!cfg.apiKey){goLocal();return}
+  if(!fam){$('#famS').hidden=false;note('');return}
+  let F,db;
+  try{({F,db}=await loadFirebase(cfg))}catch(e){note('לא הצלחנו להתחבר. בדקו את החיבור לאינטרנט.');setTimeout(connect,15000);return}
+  try{if(!fb.auth.currentUser)await fb.Au.signInAnonymously(fb.auth)}catch(e){note('לא הצלחנו להתחבר. בדקו את החיבור לאינטרנט.');setTimeout(connect,15000);return}
+  unsubs.forEach(f=>f());unsubs=[];
+  cloud=true; live=false;
+  const root=F.doc(db,'families',fam);
+  const got={}, colls=['members','chores','done','config','profiles','thanks','swaps','pending','subs'];
   const timer=setTimeout(()=>{if(!live&&!chores().length)note('הנתונים עדיין לא נטענו. בדקו את החיבור לאינטרנט.')},10000);
-  const fail=e=>{note(e?.code==='invalid_argument'?'אין לך הרשאה לשמור. בקשו מבעל/ת האפליקציה להזמין אתכם כעורכים.':e?.code==='quota_exceeded'?'המקום לשמירה נגמר.':'השמירה נכשלה. נסו שוב.')};
-  api={set:(c,id,d)=>db.doc(c+'/'+id).set(d).catch(fail),del:(c,id)=>db.doc(c+'/'+id).delete().catch(fail)};
-  colls.forEach(c=>db.collection(c).onSnapshot(snap=>{
+  const fail=e=>{note(e?.code==='permission-denied'?'אין הרשאה לשמור. בדקו את קוד הבית.':e?.code==='resource-exhausted'?'המקום לשמירה נגמר.':'השמירה נכשלה. נסו שוב.')};
+  api={set:(c,id,d)=>F.setDoc(F.doc(root,c,id),d).catch(fail),del:(c,id)=>F.deleteDoc(F.doc(root,c,id)).catch(fail)};
+  colls.forEach(c=>unsubs.push(F.onSnapshot(F.collection(root,c),snap=>{
     const o={}; snap.docs.forEach(d=>{o[d.id]=d.data()}); S[c]=o;
     if(!snap.metadata.fromCache)got[c]=true;
-    if(got.members&&got.chores&&!live){live=true;clearTimeout(timer);note('');if(!me||!mem(me))openWho()}
-    render();
-  },e=>{clearTimeout(timer);note('לא ניתן לטעון את הנתונים המשותפים כרגע.')}));
-  try{const u=await claude.use('user');owner=!!(await u?.isOwner());render()}catch(e){}
-  try{sample=await claude.use('sample')}catch(e){sample=null}
+    if((got.members&&got.chores||Object.keys(S.chores).length)&&!live){live=true;clearTimeout(timer);note('');if((!me||!mem(me))&&members().length)openWho()}
+    if(c==='subs'&&got.subs&&!subsSynced){subsSynced=true;syncPush()}
+    drawParent(); render();
+  },e=>{clearTimeout(timer);note(e?.code==='permission-denied'?'אין הרשאה לנתונים של הבית הזה.':'לא ניתן לטעון את הנתונים המשותפים כרגע.')})));
 }
 
-const hot=window.claude?.hot;
-function start(d){if(d&&d.tab)tab=d.tab;render();connect()}
-hot?.snapshot?.(()=>({tab}));
-hot?.ready?hot.ready(start):start(hot?.data??{});
+window.choresLogic={members,chores,period,doneKey,turnOf,mem,state:()=>S};
+drawParent(); render(); connect();
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 setInterval(()=>{if(!document.hidden)render()},60000);
 }
 </script>
