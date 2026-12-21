@@ -609,14 +609,16 @@ function settingsView(){
     </div><p class="small">הימים המסומנים הם הימים שבהם מקבלים תור. אפשר עדיין לעשות מטלות ולקבל נקודות בכל יום.</p><div class="set">
     <div class="row"><input type="text" class="w" id="newM" placeholder="שם חדש"><button class="btn" id="addM">הוספה</button></div></div>
     <h2>מטלות</h2><p class="small">התורות מתחלקים אוטומטית: מי שקיבל הכי מעט נקודות של מטלות בשבועיים האחרונים מקבל את המטלה הבאה, לפי הימים וההגבלה של כל אחד.</p>
-    <div class="set">${cs.map(c=>`<div class="row">
+    <div class="set"><div class="row"><input type="text" class="w" id="newC" placeholder="מטלה חדשה"><select id="newCF">${fopt(1)}</select><input type="number" class="n" id="newCP" value="5" min="1" max="50" aria-label="נקודות"><button class="btn" id="addC">הוספה</button></div></div>
+    <h3 style="margin:16px 0 8px">המטלות שלי (${cs.length})</h3>
+    <div class="set">${cs.length?'':'<p class="small">עוד אין מטלות. מוסיפים למעלה.</p>'}${cs.map(c=>`<div class="row">
       <input type="text" class="w" value="${esc(c.name)}" data-cf="name" data-id="${esc(c.id)}" aria-label="שם המטלה">
       <select data-cf="freq" data-id="${esc(c.id)}" aria-label="תדירות">${fopt(c.freq)}</select>
       <label class="row" style="gap:4px"><input type="number" class="n" min="1" max="50" value="${c.pts|0}" data-cf="pts" data-id="${esc(c.id)}" aria-label="נקודות">נק׳</label>
       <label class="row" style="gap:4px"><input type="checkbox" ${c.photo?'checked':''} data-cf="photo" data-id="${esc(c.id)}" style="width:22px;height:22px">צריך צילום</label>
       <input type="text" class="w" value="${esc(c.hint||'')}" placeholder="הערה, למשל: בערב" data-cf="hint" data-id="${esc(c.id)}" aria-label="הערה">
       <button class="btn ghost" data-delc="${esc(c.id)}">${delArm==='c'+c.id?'בטוח? למחוק':'מחיקה'}</button></div>`).join('')}
-    <div class="row"><input type="text" class="w" id="newC" placeholder="מטלה חדשה"><select id="newCF">${fopt(1)}</select><input type="number" class="n" id="newCP" value="5" min="1" max="50" aria-label="נקודות"><button class="btn" id="addC">הוספה</button></div></div>
+</div>
     <h2>פרסים (כל חודשיים)</h2><div class="set"><div class="row"><label class="w" style="flex:1 1 100%">הפרס הגדול לזוכה בסוף כל חודשיים</label><input type="text" class="w" data-grand value="${esc(S.config.prizes?.grand||'')}" placeholder="למשל: פרס פיזי לבחירה"></div>${pr.map((p,i)=>`<div class="row">
       <input type="text" class="w" value="${esc(p.name)}" data-pf="name" data-i="${i}" aria-label="פרס">
       <label class="row" style="gap:4px"><input type="number" class="n" min="1" value="${p.pts|0}" data-pf="pts" data-i="${i}" aria-label="נקודות">נק׳</label>
@@ -787,6 +789,8 @@ $('#pick').addEventListener('click',e=>{
 /* clicks */
 document.addEventListener('click',e=>{
   const t=e.target.closest('button'); if(!t)return;
+  /* on iPhone a tapped button doesn't take focus, so the text box keeps it and the list would not refresh */
+  if(/^add[MCP]$/.test(t.id))document.activeElement?.blur?.();
   if(t.dataset.tab){tab=t.dataset.tab;delArm='';render();scrollTo({top:0});return}
   if(t.dataset.bell){enablePush();return}
   if(t.dataset.share){const url=joinLink();if(navigator.share)navigator.share({title:'מטלות הבית',text:'הצטרפות לאפליקציית מטלות הבית שלנו',url}).catch(()=>{});else navigator.clipboard?.writeText(url).then(()=>pop(0,'הקישור הועתק'),()=>prompt('העתיקו את הקישור:',url));return}
