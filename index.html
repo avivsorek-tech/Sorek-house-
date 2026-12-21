@@ -243,10 +243,10 @@ input.n{width:80px}
 <div class="overlay" id="famS" hidden role="dialog" aria-modal="true" aria-labelledby="famT">
   <div class="sheet">
     <h3 id="famT">הצטרפות לבית</h3>
-    <p class="small">פותחים את קישור ההצטרפות שההורה שלח, או מקלידים כאן את קוד הבית.</p>
+    <p class="small">כבר יש לכם בית? פותחים את קישור ההצטרפות, או מדביקים כאן את קוד הבית. את הקוד מוצאים בטלפון או במחשב שבו הבית נוצר, בהגדרות ← "העתקת הקוד".</p>
     <div class="fam"><input type="text" id="famIn" placeholder="קוד הבית" autocomplete="off" autocapitalize="characters" aria-label="קוד הבית"><button class="btn" id="famGo" type="button">הצטרפות</button></div>
     <div class="verdict" id="famV" hidden></div>
-    <p class="small" style="margin-top:22px">הורה שמקים את האפליקציה בפעם הראשונה?</p>
+    <p class="small" style="margin-top:22px">רק אם עדיין אין לכם בית בכלל:</p>
     <button class="btn ghost" id="famNew" type="button">יצירת בית חדש</button>
   </div>
 </div>
@@ -636,7 +636,7 @@ function settingsView(){
       <input type="text" class="w" value="${esc(p.name)}" data-pf="name" data-i="${i}" aria-label="פרס">
       <label class="row" style="gap:4px"><input type="number" class="n" min="1" value="${p.pts|0}" data-pf="pts" data-i="${i}" aria-label="נקודות">נק׳</label>
       <button class="btn ghost" data-delp="${i}">מחיקה</button></div>`).join('')}</div>
-    <h2>הזמנת בני הבית</h2><div class="set">${fam&&cloud?`<p class="small">שולחים לכל אחד את הקישור. אחרי שפותחים אותו, מוסיפים את האפליקציה למסך הבית (באייפון: שיתוף ← הוספה למסך הבית). קוד הבית: <b dir="ltr">${esc(fam)}</b></p><div class="row"><button class="btn" data-share="1">שליחת קישור הצטרפות</button></div>`:'<p class="small">הקישור יופיע כאן אחרי חיבור לשמירה המשותפת.</p>'}</div>
+    <h2>הזמנת בני הבית</h2><div class="set">${fam&&cloud?`<p class="small">שולחים לכל אחד את הקישור. אחרי שפותחים אותו, מוסיפים את האפליקציה למסך הבית (באייפון: שיתוף ← הוספה למסך הבית). קוד הבית: <b dir="ltr">${esc(fam)}</b></p><div class="row"><button class="btn" data-share="1">שליחת קישור הצטרפות</button><button class="btn ghost" data-copycode="1">📋 העתקת הקוד</button></div>`:'<p class="small">הקישור יופיע כאן אחרי חיבור לשמירה המשותפת.</p>'}</div>
     <h2>קוד הורה</h2><div class="set"><p class="small">${S.config.admin?.h?'ההגדרות ואישור התמונות פתוחים רק במצב הורה. נכנסים ויוצאים דרך הכפתור עם השם למעלה.':'עדיין אין קוד הורה, אז כל אחד יכול לשנות הגדרות. קבעו קוד דרך הכפתור עם השם למעלה ← מצב הורה.'}</p>${S.config.admin?.h?'<div class="row"><button class="btn ghost" data-resetpin="1">שינוי קוד הורה</button></div>':''}</div>
     <p class="small">${cloud?'השינויים נשמרים לכל בני הבית.':'מצב מקומי: השינויים נשמרים רק בטלפון הזה.'}</p>`;
 }
@@ -806,6 +806,7 @@ document.addEventListener('click',e=>{
   /* on iPhone a tapped button doesn't take focus, so the text box keeps it and the list would not refresh */
   if(/^add[MCP]$/.test(t.id))document.activeElement?.blur?.();
   if(t.dataset.tab){tab=t.dataset.tab;delArm='';render();scrollTo({top:0});return}
+  if(t.dataset.copycode){copyText(fam,t);return}
   if(t.dataset.bell){enablePush();return}
   if(t.dataset.share){const url=joinLink();if(navigator.share)navigator.share({title:'מטלות הבית',text:'הצטרפות לאפליקציית מטלות הבית שלנו',url}).catch(()=>{});else navigator.clipboard?.writeText(url).then(()=>pop(0,'הקישור הועתק'),()=>prompt('העתיקו את הקישור:',url));return}
   if(t.dataset.resetpin&&owner){askThen('למחוק את קוד ההורה הנוכחי ולבחור חדש?',()=>{api.del('config','admin');setTimeout(()=>$('#parentBtn').click(),100)});return}
@@ -851,10 +852,17 @@ function showWelcome(){
   $('#welHow').innerHTML=isIOS?'<b>באייפון:</b><br>1. לוחצים על כפתור השיתוף <b>⬆️</b> (בתחתית Safari)<br>2. גוללים ובוחרים <b>הוספה למסך הבית</b><br>3. לוחצים <b>הוסף</b>, ופותחים את האפליקציה מהאייקון החדש'
     :android?'<b>באנדרואיד:</b><br>1. לוחצים על תפריט <b>⋮</b> בכרום<br>2. בוחרים <b>הוספה למסך הבית</b> או <b>התקנת אפליקציה</b><br>3. פותחים את האפליקציה מהאייקון החדש'
     :'<b>בטלפון:</b> פותחים את הקישור באייפון או באנדרואיד ומוסיפים למסך הבית.<br><b>במחשב:</b> אפשר להשתמש ישר מכאן.';
-  const c=$('#welCode');c.hidden=!fam;if(fam)c.innerHTML='אם האפליקציה במסך הבית תבקש קוד בית, זה הקוד: <b dir="ltr">'+esc(fam)+'</b>';
+  const c=$('#welCode');c.hidden=!fam;if(fam)c.innerHTML='אם האפליקציה במסך הבית תבקש קוד בית, זה הקוד: <b dir="ltr">'+esc(fam)+'</b> <button class="btn ghost" type="button" data-copycode="1" style="min-height:36px;padding:4px 12px;margin-top:6px">📋 העתקת הקוד</button>';
   $('#welcome').hidden=false;
 }
 $('#welOk').addEventListener('click',()=>{$('#welcome').hidden=true;try{localStorage.setItem('chores.welcomed','1')}catch(_){}});
+
+/* copy with one tap; older phones fall back to selecting the text */
+function copyText(txt,btn){
+  const done=()=>{if(btn){const o=btn.textContent;btn.textContent='✓ הועתק';setTimeout(()=>{btn.textContent=o},1500)}pop(0,'הקוד הועתק')};
+  const old=()=>{const ta=document.createElement('textarea');ta.value=txt;ta.setAttribute('readonly','');ta.style.cssText='position:fixed;opacity:0';document.body.append(ta);ta.select();ta.setSelectionRange(0,99);let ok=false;try{ok=document.execCommand('copy')}catch(_){}ta.remove();ok?done():prompt('העתיקו את הקוד:',txt)};
+  if(navigator.clipboard?.writeText)navigator.clipboard.writeText(txt).then(done,old);else old();
+}
 
 /* an X button on every popup */
 document.querySelectorAll('.overlay:not(#famS) .sheet').forEach(sh=>{const x=document.createElement('button');x.type='button';x.className='closeX';x.setAttribute('aria-label','סגירה');x.textContent='✕';
