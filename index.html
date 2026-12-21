@@ -765,7 +765,8 @@ addEventListener('hashchange',()=>{if(readJoin()){$('#famS').hidden=true;S={memb
 const joinLink=()=>location.origin+location.pathname+'#join='+fam;
 function useFam(f){fam=f;try{localStorage.setItem('chores.family',f)}catch(_){}$('#famS').hidden=true;connect()}
 $('#famGo').addEventListener('click',()=>{const f=cleanFam($('#famIn').value);if(f.length<10){const v=$('#famV');v.hidden=false;v.textContent='הקוד קצר מדי. בדקו אותו שוב.';return}useFam(f)});
-$('#famNew').addEventListener('click',()=>askThen('ליצור בית חדש וריק? רק הורה שמקים את האפליקציה בפעם הראשונה צריך לעשות את זה.',()=>useFam(newFam())));
+/* confirm inside the same sheet (a second dialog would open behind this one) */
+$('#famNew').addEventListener('click',e=>{const b=e.currentTarget;if(b.dataset.armed){useFam(newFam());return}b.dataset.armed='1';b.textContent='בטוח? ליצור בית חדש וריק';b.classList.remove('ghost')});
 $('#emo').addEventListener('click',e=>{
   const b=e.target.closest('[data-emo]'); if(!b||!S.members[me])return;
   api.set('profiles',me,{...(S.profiles[me]||{}),emoji:b.dataset.emo});
