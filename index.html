@@ -267,6 +267,16 @@ input.n{width:80px}
   </div>
 </div>
 
+<div class="overlay" id="welcome" hidden role="dialog" aria-modal="true" aria-labelledby="welT">
+  <div class="sheet">
+    <h3 id="welT">ברוכים הבאים! 👋</h3>
+    <p>לפני הכל, מוסיפים את האפליקציה למסך הבית. כך היא נפתחת כמו אפליקציה רגילה, ורק כך אפשר לקבל התראות.</p>
+    <div class="verdict" id="welHow"></div>
+    <p class="small" id="welCode" hidden></p>
+    <button class="btn" id="welOk" type="button" style="margin-top:14px">הבנתי</button>
+  </div>
+</div>
+
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -619,11 +629,13 @@ function settingsView(){
       <input type="text" class="w" value="${esc(c.hint||'')}" placeholder="הערה, למשל: בערב" data-cf="hint" data-id="${esc(c.id)}" aria-label="הערה">
       <button class="btn ghost" data-delc="${esc(c.id)}">${delArm==='c'+c.id?'בטוח? למחוק':'מחיקה'}</button></div>`).join('')}
 </div>
-    <h2>פרסים (כל חודשיים)</h2><div class="set"><div class="row"><label class="w" style="flex:1 1 100%">הפרס הגדול לזוכה בסוף כל חודשיים</label><input type="text" class="w" data-grand value="${esc(S.config.prizes?.grand||'')}" placeholder="למשל: פרס פיזי לבחירה"></div>${pr.map((p,i)=>`<div class="row">
+    <h2>פרסים (כל חודשיים)</h2><div class="set"><div class="row"><label class="w" style="flex:1 1 100%">הפרס הגדול לזוכה בסוף כל חודשיים</label><input type="text" class="w" data-grand value="${esc(S.config.prizes?.grand||'')}" placeholder="למשל: פרס פיזי לבחירה"></div>
+    <div class="row"><input type="text" class="w" id="newP" placeholder="פרס חדש"><input type="number" class="n" id="newPP" value="100" min="1" aria-label="נקודות"><button class="btn" id="addP">הוספה</button></div></div>
+    <h3 style="margin:16px 0 8px">הפרסים שלי (${pr.length})</h3>
+    <div class="set">${pr.length?'':'<p class="small">עוד אין פרסים. מוסיפים למעלה.</p>'}${pr.map((p,i)=>`<div class="row">
       <input type="text" class="w" value="${esc(p.name)}" data-pf="name" data-i="${i}" aria-label="פרס">
       <label class="row" style="gap:4px"><input type="number" class="n" min="1" value="${p.pts|0}" data-pf="pts" data-i="${i}" aria-label="נקודות">נק׳</label>
-      <button class="btn ghost" data-delp="${i}">מחיקה</button></div>`).join('')}
-    <div class="row"><input type="text" class="w" id="newP" placeholder="פרס חדש"><input type="number" class="n" id="newPP" value="100" min="1" aria-label="נקודות"><button class="btn" id="addP">הוספה</button></div></div>
+      <button class="btn ghost" data-delp="${i}">מחיקה</button></div>`).join('')}</div>
     <h2>הזמנת בני הבית</h2><div class="set">${fam&&cloud?`<p class="small">שולחים לכל אחד את הקישור. אחרי שפותחים אותו, מוסיפים את האפליקציה למסך הבית (באייפון: שיתוף ← הוספה למסך הבית). קוד הבית: <b dir="ltr">${esc(fam)}</b></p><div class="row"><button class="btn" data-share="1">שליחת קישור הצטרפות</button></div>`:'<p class="small">הקישור יופיע כאן אחרי חיבור לשמירה המשותפת.</p>'}</div>
     <h2>קוד הורה</h2><div class="set"><p class="small">${S.config.admin?.h?'ההגדרות ואישור התמונות פתוחים רק במצב הורה. נכנסים ויוצאים דרך הכפתור עם השם למעלה.':'עדיין אין קוד הורה, אז כל אחד יכול לשנות הגדרות. קבעו קוד דרך הכפתור עם השם למעלה ← מצב הורה.'}</p>${S.config.admin?.h?'<div class="row"><button class="btn ghost" data-resetpin="1">שינוי קוד הורה</button></div>':''}</div>
     <p class="small">${cloud?'השינויים נשמרים לכל בני הבית.':'מצב מקומי: השינויים נשמרים רק בטלפון הזה.'}</p>`;
@@ -764,11 +776,13 @@ const newFam=()=>[...crypto.getRandomValues(new Uint8Array(12))].map(x=>FAM_ABC[
 const cleanFam=s=>String(s||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
 let fam='';
 try{fam=localStorage.getItem('chores.family')||''}catch(_){}
-function readJoin(){const m=location.hash.match(/(?:^#|&)join=([A-Za-z0-9-]+)/);if(!m)return false;const f=cleanFam(m[1]);history.replaceState(null,'',location.pathname+location.search);if(f.length<10||f===fam)return false;fam=f;try{localStorage.setItem('chores.family',fam)}catch(_){}return true}
-readJoin();
+/* the family code stays in the address, so an icon added to the home screen opens the same home */
+const keepFam=()=>{if(fam&&!location.hash.includes('join='+fam))history.replaceState(null,'',location.pathname+location.search+'#join='+fam)};
+function readJoin(){const m=location.hash.match(/(?:^#|&)join=([A-Za-z0-9-]+)/);if(!m)return false;const f=cleanFam(m[1]);if(f.length<10||f===fam)return false;fam=f;try{localStorage.setItem('chores.family',fam)}catch(_){}return true}
+readJoin();keepFam();
 addEventListener('hashchange',()=>{if(readJoin()){$('#famS').hidden=true;S={members:{},chores:{},done:{},config:{},profiles:{},thanks:{},swaps:{},pending:{},subs:{}};connect()}});
 const joinLink=()=>location.origin+location.pathname+'#join='+fam;
-function useFam(f){fam=f;try{localStorage.setItem('chores.family',f)}catch(_){}$('#famS').hidden=true;connect()}
+function useFam(f){fam=f;try{localStorage.setItem('chores.family',f)}catch(_){}keepFam();$('#famS').hidden=true;connect()}
 $('#famGo').addEventListener('click',()=>{const f=cleanFam($('#famIn').value);if(f.length<10){const v=$('#famV');v.hidden=false;v.textContent='הקוד קצר מדי. בדקו אותו שוב.';return}useFam(f)});
 /* confirm inside the same sheet (a second dialog would open behind this one) */
 $('#famNew').addEventListener('click',e=>{const b=e.currentTarget;if(b.dataset.armed){useFam(newFam());return}b.dataset.armed='1';b.textContent='בטוח? ליצור בית חדש וריק';b.classList.remove('ghost')});
@@ -829,9 +843,22 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 /* Enter in an "add" box adds, like pressing its button */
 document.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.isComposing)return;const m={newM:'addM',newC:'addC',newCP:'addC',newP:'addP',newPP:'addP'}[e.target.id];if(!m)return;e.preventDefault();const b=document.getElementById(m);b&&b.click();setTimeout(()=>{const i=document.getElementById(e.target.id==='newCP'?'newC':e.target.id==='newPP'?'newP':e.target.id);i&&i.focus()},50)});
 
+/* first open in the browser: ask to add the app to the home screen */
+function showWelcome(){
+  if(standalone)return;
+  try{if(localStorage.getItem('chores.welcomed'))return}catch(_){}
+  const android=/Android/i.test(navigator.userAgent);
+  $('#welHow').innerHTML=isIOS?'<b>באייפון:</b><br>1. לוחצים על כפתור השיתוף <b>⬆️</b> (בתחתית Safari)<br>2. גוללים ובוחרים <b>הוספה למסך הבית</b><br>3. לוחצים <b>הוסף</b>, ופותחים את האפליקציה מהאייקון החדש'
+    :android?'<b>באנדרואיד:</b><br>1. לוחצים על תפריט <b>⋮</b> בכרום<br>2. בוחרים <b>הוספה למסך הבית</b> או <b>התקנת אפליקציה</b><br>3. פותחים את האפליקציה מהאייקון החדש'
+    :'<b>בטלפון:</b> פותחים את הקישור באייפון או באנדרואיד ומוסיפים למסך הבית.<br><b>במחשב:</b> אפשר להשתמש ישר מכאן.';
+  const c=$('#welCode');c.hidden=!fam;if(fam)c.innerHTML='אם האפליקציה במסך הבית תבקש קוד בית, זה הקוד: <b dir="ltr">'+esc(fam)+'</b>';
+  $('#welcome').hidden=false;
+}
+$('#welOk').addEventListener('click',()=>{$('#welcome').hidden=true;try{localStorage.setItem('chores.welcomed','1')}catch(_){}});
+
 /* an X button on every popup */
 document.querySelectorAll('.overlay:not(#famS) .sheet').forEach(sh=>{const x=document.createElement('button');x.type='button';x.className='closeX';x.setAttribute('aria-label','סגירה');x.textContent='✕';
-  x.addEventListener('click',()=>{sh.closest('.overlay').hidden=true;askFn=null});sh.prepend(x)});
+  x.addEventListener('click',()=>{const o=sh.closest('.overlay');o.hidden=true;askFn=null;if(o.id==='welcome')try{localStorage.setItem('chores.welcomed','1')}catch(_){}});sh.prepend(x)});
 
 /* ---------- push notifications ---------- */
 const b64u=s=>{const p='='.repeat((4-s.length%4)%4),b=atob((s+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(b,c=>c.charCodeAt(0))};
@@ -917,7 +944,7 @@ async function connect(){
 }
 
 window.choresLogic={members,chores,period,doneKey,turnOf,mem,state:()=>S};
-drawParent(); render(); connect();
+drawParent(); render(); connect(); showWelcome();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 setInterval(()=>{if(!document.hidden)render()},60000);
 }

@@ -1,6 +1,6 @@
 /* Service worker: keeps the app working offline and shows push notifications. */
 const CACHE = 'chores-v1';
-const SHELL = ['./', './index.html', './firebase-config.js', './manifest.webmanifest', './icons/icon-192.png'];
+const SHELL = ['./index.html', './firebase-config.js', './manifest.webmanifest', './icons/icon-192.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
