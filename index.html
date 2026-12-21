@@ -116,6 +116,9 @@ input.n{width:80px}
 .overlay{position:fixed;inset:0;background:rgba(3,6,10,.72);backdrop-filter:blur(6px);display:grid;place-items:center;padding:16px;z-index:20}
 .overlay[hidden]{display:none}
 .sheet{background:linear-gradient(160deg,var(--card2),var(--bg));border:1px solid var(--line);color:var(--ink);border-radius:28px;padding:24px;width:min(460px,100%);max-height:90vh;overflow:auto;box-shadow:0 0 40px rgba(56,232,255,.18)}
+.sheet{position:relative}
+.closeX{position:absolute;top:14px;left:14px;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:22px;line-height:1;display:grid;place-items:center;padding:0}
+.sheet h3{padding-left:44px}
 .sheet h3{font-size:28px;font-weight:800;margin:0 0 6px;line-height:1.15}
 .pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:12px;margin-top:16px}
 .pick button{display:flex;flex-direction:column;align-items:center;gap:8px;padding:16px 8px;border-radius:20px;border:1px solid var(--line);background:var(--card);font-weight:700}
@@ -819,6 +822,10 @@ document.addEventListener('change',e=>{
 document.addEventListener('focusout',()=>{setTimeout(()=>{if(pendingRender)render()},50)});
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 
+/* an X button on every popup */
+document.querySelectorAll('.overlay:not(#famS) .sheet').forEach(sh=>{const x=document.createElement('button');x.type='button';x.className='closeX';x.setAttribute('aria-label','סגירה');x.textContent='✕';
+  x.addEventListener('click',()=>{sh.closest('.overlay').hidden=true;askFn=null});sh.prepend(x)});
+
 /* ---------- push notifications ---------- */
 const b64u=s=>{const p='='.repeat((4-s.length%4)%4),b=atob((s+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(b,c=>c.charCodeAt(0))};
 const isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
@@ -892,7 +899,8 @@ async function connect(){
   const timer=setTimeout(()=>{if(!live&&!chores().length)note('הנתונים עדיין לא נטענו. בדקו את החיבור לאינטרנט.')},10000);
   const fail=e=>{note(e?.code==='permission-denied'?'אין הרשאה לשמור. בדקו את קוד הבית.':e?.code==='resource-exhausted'?'המקום לשמירה נגמר.':'השמירה נכשלה. נסו שוב.')};
   api={set:(c,id,d)=>F.setDoc(F.doc(root,c,id),d).catch(fail),del:(c,id)=>F.deleteDoc(F.doc(root,c,id)).catch(fail)};
-  colls.forEach(c=>unsubs.push(F.onSnapshot(F.collection(root,c),snap=>{
+  /* metadata changes too: an empty family's first answer from the server changes no data, only fromCache */
+  colls.forEach(c=>unsubs.push(F.onSnapshot(F.collection(root,c),{includeMetadataChanges:true},snap=>{
     const o={}; snap.docs.forEach(d=>{o[d.id]=d.data()}); S[c]=o;
     if(!snap.metadata.fromCache)got[c]=true;
     if((got.members&&got.chores||Object.keys(S.chores).length)&&!live){live=true;clearTimeout(timer);note('');if((!me||!mem(me))&&members().length)openWho()}
