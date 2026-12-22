@@ -125,6 +125,25 @@ input.n{width:80px}
 .pick button.sel{border-color:var(--acc);box-shadow:0 0 16px rgba(255,79,216,.35)}
 .pick .av{width:54px;height:54px;font-size:26px}
 .photo{width:100%;border-radius:18px;margin-top:14px;max-height:260px;object-fit:cover}
+.splash{position:fixed;inset:0;z-index:50;display:grid;place-items:center;align-content:center;gap:22px;background:radial-gradient(900px 500px at 80% -10%,#0c3a4a 0,transparent 60%),radial-gradient(800px 500px at -10% 30%,#3a1530 0,transparent 55%),var(--bg);transition:opacity .5s ease,visibility .5s}
+.splash.out{opacity:0;visibility:hidden}
+.splash .orb{position:relative;width:150px;height:150px}
+.splash .orb svg{position:absolute;inset:0;width:100%;height:100%}
+.splash .spin{animation:spl-spin 1.4s linear infinite}
+.splash .orb>svg{filter:drop-shadow(0 0 12px rgba(255,79,216,.55));overflow:visible}
+.splash .arc{stroke-dasharray:180 400;animation:spl-arc 1.4s ease-in-out infinite}
+.splash .tick{stroke-dasharray:60;stroke-dashoffset:60;animation:spl-tick 1.8s ease-in-out infinite}
+.splash .dots{position:absolute;inset:-26px}
+.splash .dots i{position:absolute;left:50%;top:50%;width:10px;height:10px;margin:-5px;border-radius:50%;background:var(--c);box-shadow:0 0 12px var(--c);animation:spl-orbit 2.6s linear infinite;animation-delay:var(--d)}
+.splash h1{font-size:clamp(34px,9vw,52px);animation:spl-in .7s ease both}
+.splash p{margin:0;color:var(--mute);font-weight:700;animation:spl-pulse 1.6s ease-in-out infinite}
+@keyframes spl-spin{to{transform:rotate(360deg)}}
+@keyframes spl-arc{0%{stroke-dasharray:20 520}50%{stroke-dasharray:300 240}100%{stroke-dasharray:20 520}}
+@keyframes spl-tick{0%,15%{stroke-dashoffset:60}45%,75%{stroke-dashoffset:0}100%{stroke-dashoffset:-60}}
+@keyframes spl-orbit{from{transform:rotate(0) translateX(100px) scale(.7)}50%{transform:rotate(180deg) translateX(100px) scale(1.15)}to{transform:rotate(360deg) translateX(100px) scale(.7)}}
+@keyframes spl-in{from{opacity:0;transform:translateY(14px) scale(.96)}}
+@keyframes spl-pulse{50%{opacity:.45}}
+@media (prefers-reduced-motion:reduce){.splash *{animation:none!important}.splash .tick{stroke-dashoffset:0}}
 .appr{display:grid;gap:12px;margin-bottom:18px}
 .apc{background:linear-gradient(160deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:22px;padding:12px}
 .apc img{width:100%;max-height:320px;object-fit:cover;border-radius:16px;margin:8px 0;display:block}
@@ -187,6 +206,18 @@ input.n{width:80px}
 </style>
 </head>
 <body>
+<div class="splash" id="splash" role="status" aria-label="טוען את מטלות הבית">
+  <div class="orb">
+    <div class="dots" aria-hidden="true"><i style="--c:#38e8ff;--d:0s"></i><i style="--c:#ff4fd8;--d:-.65s"></i><i style="--c:#b6ff3b;--d:-1.3s"></i><i style="--c:#ffd23f;--d:-1.95s"></i></div>
+    <svg viewBox="0 0 150 150" aria-hidden="true"><defs><linearGradient id="spg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#38e8ff"/><stop offset="1" stop-color="#ff4fd8"/></linearGradient></defs>
+      <circle cx="75" cy="75" r="62" fill="none" stroke="#222c3b" stroke-width="12"/>
+      <g class="spin" style="transform-origin:75px 75px"><circle class="arc" cx="75" cy="75" r="62" fill="none" stroke="url(#spg)" stroke-width="12" stroke-linecap="round"/></g>
+      <path class="tick" d="M52 77 l15 15 l32 -34" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+  </div>
+  <h1>מטלות הבית</h1>
+  <p>מסדרים את הבית…</p>
+</div>
 <header><div class="wrap">
   <div class="toprow"><div><h1>מטלות הבית</h1><p class="sub" id="date"></p></div>
   <button class="meBtn" id="meBtn" type="button"><span class="av" id="meAv">?</span><span id="meName">מי את/ה?</span></button></div>
@@ -465,10 +496,12 @@ function celebrate(){
       x.restore()}
     if(++f<210)requestAnimationFrame(step);else cv.remove()})();
 }
-function note(t){const n=$('#note');n.hidden=!t;n.textContent=t||''}
+function note(t){const n=$('#note');n.hidden=!t;n.textContent=t||'';if(t&&!/מעביר/.test(t))hideSplash()}
 
 /* ---------- rendering ---------- */
 const ADD_IDS=['newM','newC','newCF','newCP','newP','newPP'];
+const splashT0=Date.now();let splashGone=false;
+function hideSplash(){if(splashGone)return;splashGone=true;setTimeout(()=>{const s=$('#splash');s.classList.add('out');setTimeout(()=>s.remove(),600)},Math.max(0,900-(Date.now()-splashT0)))}
 function render(){
   memo={};
   const a=document.activeElement;
@@ -497,6 +530,7 @@ function render(){
   $('#hero').innerHTML=h;
   const main=$('#main');
   if(!live&&!members().length&&!chores().length){main.innerHTML='<p class="small">טוען את מטלות הבית…</p>';return}
+  hideSplash();
   const keep={};ADD_IDS.forEach(id=>{const el=document.getElementById(id);if(el)keep[id]=el.value});
   const fid=a&&ADD_IDS.includes(a.id)?a.id:'';
   main.innerHTML=tab==='board'?boardView():tab==='settings'?settingsView():todayView();
@@ -963,7 +997,7 @@ async function loadFirebase(cfg){
 async function connect(){
   const cfg=window.FIREBASE_CONFIG;
   if(!cfg||!cfg.apiKey){goLocal();return}
-  if(!fam){$('#famS').hidden=false;note('');return}
+  if(!fam){$('#famS').hidden=false;note('');hideSplash();return}
   let F,db;
   try{({F,db}=await loadFirebase(cfg))}catch(e){note('לא הצלחנו להתחבר. בדקו את החיבור לאינטרנט.');setTimeout(connect,15000);return}
   try{if(!fb.auth.currentUser)await fb.Au.signInAnonymously(fb.auth)}catch(e){note('לא הצלחנו להתחבר. בדקו את החיבור לאינטרנט.');setTimeout(connect,15000);return}
