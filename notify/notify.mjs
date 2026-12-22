@@ -8,6 +8,7 @@
    - 17:00, and again at 20:00 if still not done: "your turn today".
    Each member's notification rule (all days / weekend only / off) is set in the app's settings. */
 import fs from 'node:fs';
+import crypto from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import admin from 'firebase-admin';
@@ -30,8 +31,20 @@ if (!sa || !vapidPriv) {
 try { JSON.parse(sa); } catch (e) { console.error('FIREBASE_SERVICE_ACCOUNT is not valid JSON: paste the whole downloaded file, from { to }.'); process.exit(1); }
 const cfgText = fs.readFileSync(path.join(root, 'firebase-config.js'), 'utf8');
 const vapidPub = cfgText.match(/VAPID_PUBLIC_KEY\s*=\s*"([^"]+)"/)[1];
-webpush.setVapidDetails('https://github.com/avivsorek-tech/sorek-house-', vapidPub, vapidPriv);
-admin.initializeApp({ credential: admin.credential.cert(JSON.parse(sa)) });
+/* check the private key belongs to the public key in the site, without printing either */
+{
+  let okKey = false;
+  try {
+    const ecdh = crypto.createECDH('prime256v1');
+    ecdh.setPrivateKey(Buffer.from(vapidPriv.trim(), 'base64url'));
+    okKey = ecdh.getPublicKey().toString('base64url') === vapidPub;
+  } catch (_) {}
+  if (!okKey) { console.error('VAPID_PRIVATE_KEY does not match the public key in firebase-config.js: paste the value from VAPID_PRIVATE_KEY.txt.'); process.exit(1); }
+  console.log('VAPID key: OK');
+}
+webpush.setVapidDetails('https://github.com/avivsorek-tech/sorek-house-', vapidPub, vapidPriv.trim());
+try { admin.initializeApp({ credential: admin.credential.cert(JSON.parse(sa)) }); }
+catch (e) { console.error('FIREBASE_SERVICE_ACCOUNT is not a Firebase service account file: paste the whole file from Project settings > Service accounts.'); process.exit(1); }
 const db = admin.firestore();
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 
@@ -116,7 +129,10 @@ async function family(ref) {
   console.log(`${ref.id.slice(0, 3)}…: ${out.length} notifications`);
 }
 
-const fams = await db.collection('families').listDocuments();
+let fams;
+try { fams = await db.collection('families').listDocuments(); }
+catch (e) { console.error('Could not reach Firebase with FIREBASE_SERVICE_ACCOUNT:', e.code || e.message); process.exit(1); }
+console.log(`Firebase: OK (${fams.length} home${fams.length === 1 ? '' : 's'})`);
 for (const f of fams) {
   try { await family(f); } catch (e) { console.error('family failed', e); process.exitCode = 1; }
 }
