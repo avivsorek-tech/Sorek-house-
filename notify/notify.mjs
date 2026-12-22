@@ -101,6 +101,13 @@ async function family(ref) {
     if (w.st !== 'p' || now - (w.at || 0) > RECENT) continue;
     queue(`s_${k}_${w.at}`, toMember(w.to), { title: '🔁 בקשת החלפה', body: `${name(w.from)} מבקש/ת שתעשה/י את "${chore(S.swaps[k].c)}"`, tag: 's' + k });
   }
+  /* a one-time family message, kept in the database (not in this public repository) and deleted once sent */
+  const bc = S.config.broadcast;
+  if (process.env.SEND_BROADCAST && bc && bc.body) {
+    const to = Array.isArray(bc.to) && bc.to.length ? bc.to : Object.keys(S.members);
+    out.push({ key: `b_${now}`, targets: subs.filter(([, s]) => to.includes(s.m)), msg: { title: bc.title || 'מטלות הבית', body: bc.body, tag: 'b' + now } });
+    if (!DRY) await ref.collection('config').doc('broadcast').delete();
+  }
   if (process.env.SEND_TEST && (!HOME || ref.id === HOME)) out.push({ key: `t_${now}`, targets: process.env.SEND_TEST === 'all' ? subs : subs.filter(([, s]) => s.parent), msg: { title: '🔔 בדיקת התראות', body: 'ההתראות של מטלות הבית עובדות!', tag: 'test' } });
   const slot = REMINDERS.filter(h => hour >= h && hour < h + 2).pop();
   if (slot !== undefined) {
