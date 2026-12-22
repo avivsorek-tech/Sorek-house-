@@ -100,7 +100,7 @@ async function family(ref) {
     if (w.st !== 'p' || now - (w.at || 0) > RECENT) continue;
     queue(`s_${k}_${w.at}`, toMember(w.to), { title: '🔁 בקשת החלפה', body: `${name(w.from)} מבקש/ת שתעשה/י את "${chore(S.swaps[k].c)}"`, tag: 's' + k });
   }
-  if (process.env.SEND_TEST) out.push({ key: `t_${now}`, targets: subs, msg: { title: '🔔 בדיקת התראות', body: 'ההתראות של מטלות הבית עובדות!', tag: 'test' } });
+  if (process.env.SEND_TEST) out.push({ key: `t_${now}`, targets: subs.filter(([, s]) => s.parent), msg: { title: '🔔 בדיקת התראות', body: 'ההתראות של מטלות הבית עובדות!', tag: 'test' } });
   const slot = REMINDERS.filter(h => hour >= h && hour < h + 2).pop();
   if (slot !== undefined) {
     const { L, close } = logicFor(S);
