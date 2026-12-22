@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       test:
-        description: 'Send a test notification to the parents' phones'
+        description: "Send a test notification to the parents' phones"
         type: boolean
         default: false
 concurrency:
