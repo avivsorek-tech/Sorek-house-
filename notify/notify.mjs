@@ -23,7 +23,11 @@ const WEEKEND = [5, 6];              // Friday, Saturday
 const COLLS = ['members', 'chores', 'done', 'config', 'profiles', 'thanks', 'swaps', 'pending', 'subs'];
 
 const sa = process.env.FIREBASE_SERVICE_ACCOUNT, vapidPriv = process.env.VAPID_PRIVATE_KEY;
-if (!sa || !vapidPriv) { console.log('Secrets are not set yet, nothing to do.'); process.exit(0); }
+if (!sa || !vapidPriv) {
+  console.log('Missing secrets:', [!sa && 'FIREBASE_SERVICE_ACCOUNT', !vapidPriv && 'VAPID_PRIVATE_KEY'].filter(Boolean).join(', '), '- nothing to do.');
+  process.exit(0);
+}
+try { JSON.parse(sa); } catch (e) { console.error('FIREBASE_SERVICE_ACCOUNT is not valid JSON: paste the whole downloaded file, from { to }.'); process.exit(1); }
 const cfgText = fs.readFileSync(path.join(root, 'firebase-config.js'), 'utf8');
 const vapidPub = cfgText.match(/VAPID_PUBLIC_KEY\s*=\s*"([^"]+)"/)[1];
 webpush.setVapidDetails('https://github.com/avivsorek-tech/sorek-house-', vapidPub, vapidPriv);
