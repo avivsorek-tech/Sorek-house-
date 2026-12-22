@@ -8,6 +8,10 @@ on:
         description: "Send a test notification to the parents' phones"
         type: boolean
         default: false
+      test_all:
+        description: "Send a test notification to every phone that turned notifications on"
+        type: boolean
+        default: false
 concurrency:
   group: notify
   cancel-in-progress: false
@@ -22,7 +26,7 @@ jobs:
       TZ: Asia/Jerusalem
       FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
       VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
-      SEND_TEST: ${{ inputs.test && '1' || '' }}
+      SEND_TEST: ${{ inputs.test_all && 'all' || inputs.test && '1' || '' }}
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5

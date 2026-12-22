@@ -100,7 +100,7 @@ async function family(ref) {
     if (w.st !== 'p' || now - (w.at || 0) > RECENT) continue;
     queue(`s_${k}_${w.at}`, toMember(w.to), { title: '🔁 בקשת החלפה', body: `${name(w.from)} מבקש/ת שתעשה/י את "${chore(S.swaps[k].c)}"`, tag: 's' + k });
   }
-  if (process.env.SEND_TEST) out.push({ key: `t_${now}`, targets: subs.filter(([, s]) => s.parent), msg: { title: '🔔 בדיקת התראות', body: 'ההתראות של מטלות הבית עובדות!', tag: 'test' } });
+  if (process.env.SEND_TEST) out.push({ key: `t_${now}`, targets: process.env.SEND_TEST === 'all' ? subs : subs.filter(([, s]) => s.parent), msg: { title: '🔔 בדיקת התראות', body: 'ההתראות של מטלות הבית עובדות!', tag: 'test' } });
   const slot = REMINDERS.filter(h => hour >= h && hour < h + 2).pop();
   if (slot !== undefined) {
     const { L, close } = logicFor(S);
@@ -117,8 +117,11 @@ async function family(ref) {
   for (const { key, targets, msg } of out) {
     if (DRY) { console.log(ref.id, key, targets.map(([, s]) => s.m), msg); continue; }
     for (const [sid, s] of targets) {
-      try { await webpush.sendNotification(s.sub, JSON.stringify(msg), { TTL: 6 * 3600, urgency: 'high' }); }
+      /* the log is public: name the phone only by the first letters of its member's random id */
+      const who = String(s.m || '').slice(-4);
+      try { const r = await webpush.sendNotification(s.sub, JSON.stringify(msg), { TTL: 6 * 3600, urgency: 'high' }); if (process.env.SEND_TEST) console.log(`  phone of …${who}: accepted (${r.statusCode})`); }
       catch (e) {
+        if (process.env.SEND_TEST) console.log(`  phone of …${who}: refused (${e.statusCode || e.message})`);
         if (e.statusCode === 404 || e.statusCode === 410) await ref.collection('subs').doc(sid).delete();
         else console.warn('push failed', e.statusCode || e.message);
       }
