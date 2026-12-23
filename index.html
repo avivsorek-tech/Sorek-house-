@@ -66,6 +66,10 @@ h2{font-size:23px;font-weight:800;margin:26px 0 12px;line-height:1.25}
 .small{font-size:14px;color:var(--mute);font-weight:400}
 .list{list-style:none;margin:0;padding:0;display:grid;gap:12px}
 .task{display:grid;grid-template-columns:56px minmax(0,1fr) 54px;gap:12px;align-items:center;padding:12px;background:linear-gradient(160deg,var(--card2),var(--card));border-radius:22px;border:1px solid var(--line);transition:transform .15s}
+.task.my{grid-template-columns:76px minmax(0,1fr) 68px;padding:18px 16px;border-radius:28px;margin-bottom:4px}
+.task.my .ico{width:76px;height:76px;border-radius:24px}.task.my .ico svg{width:42px;height:42px}
+.task.my .tn{font-size:22px}.task.my .tick{width:68px;height:68px;border-radius:22px}.task.my .tick svg{width:34px;height:34px}
+@media(max-width:420px){.task.my{grid-template-columns:62px minmax(0,1fr) 60px;padding:14px 12px}.task.my .ico{width:62px;height:62px;border-radius:20px}.task.my .ico svg{width:34px;height:34px}.task.my .tn{font-size:20px}.task.my .tick{width:60px;height:60px}}
 .task.mine{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc),0 0 22px rgba(255,79,216,.3)}
 .ico{width:56px;height:56px;border-radius:18px;display:grid;place-items:center;background:var(--c);box-shadow:0 0 18px color-mix(in srgb,var(--c) 60%,transparent)}
 .ico svg{width:32px;height:32px}
@@ -502,6 +506,7 @@ function note(t){const n=$('#note');n.hidden=!t;n.textContent=t||'';if(t&&!/מע
 const ADD_IDS=['newM','newC','newCF','newCP','newP','newPP'];
 const splashT0=Date.now();let splashGone=false;
 function hideSplash(){if(splashGone)return;splashGone=true;setTimeout(()=>{const s=$('#splash');s.classList.add('out');setTimeout(()=>s.remove(),600)},Math.max(0,900-(Date.now()-splashT0)))}
+let heroHTML='';
 function render(){
   memo={};
   const a=document.activeElement;
@@ -527,7 +532,8 @@ function render(){
       <div class="stat fire${st.days>=7?' on':''}"><b>${FIRE}${st.days}${st.shields?`<em class="shield" title="מגני רצף">🛡️${st.shields>1?'×'+st.shields:''}</em>`:''}</b><span>${st.days>=7?'רצף! הנקודות פי 1.5':st.days?'ימי רצף · עוד '+(7-st.days)+' לבונוס':'ימי רצף'}</span></div>
       <div class="lvl"><div class="row"><span>רמה ${lv.i} · ${esc(lv.name)}</span><span class="small">${lv.next?'עוד '+(lv.next-t)+' נק׳ לרמה הבאה':'הרמה הכי גבוהה!'}</span></div><div class="bar"><i style="width:${lv.next?Math.round((t-lo)/(lv.next-lo)*100):100}%"></i></div></div>`;
   }else h+=`<div class="stat"><b>–</b><span>הנקודות שלי</span></div><div class="stat fire"><b>${FIRE}0</b><span>ימי רצף</span></div>`;
-  $('#hero').innerHTML=h;
+  /* on the today screen the chores come first, and the ring and stats follow them */
+  heroHTML=h; $('#hero').innerHTML=tab==='today'?'':h; $('#hero').hidden=tab==='today';
   const main=$('#main');
   if(!live&&!members().length&&!chores().length){main.innerHTML='<p class="small">טוען את מטלות הבית…</p>';return}
   hideSplash();
@@ -567,7 +573,7 @@ function taskRow(c){
     :d?`<span class="chip"><span class="dot" style="--m:${color(d.by)}"></span>בוצע ע״י ${esc(mem(d.by)?.name||'מישהו')}${d.by!==turn&&turn?' (עזרה!)':''}</span>`
     :`<span class="chip"><span class="dot" style="--m:${color(turn)}"></span>התור של ${esc(mem(turn)?.name||'–')}</span>`;
   const base=c.pts|0, ic=icon(c);
-  return `<li class="task${d?' done':''}${mine?' mine':''}" style="--c:${ic.c}">
+  return `<li class="task${d?' done':''}${mine?' mine':''}${me&&turn===me?' my':''}" style="--c:${ic.c}">
     <span class="ico" aria-hidden="true">${ic.svg}</span>
     <div><div class="tn"><span class="nm">${esc(c.name)}</span><span class="pp">${d?'<bdi dir="ltr">+'+(d.p|0)+'</bdi>':base+' נק׳'}</span></div>
       <div class="meta">${who}${when?`<span>${when}</span>`:''}${c.photo&&!d?`<span class="cam">${CAM}צריך צילום</span>`:''}${extra(c,d,turn)}</div></div>
@@ -593,7 +599,8 @@ function todayView(){
   }else if(ch&&mem(ch.id))champ=`<p class="small">אלוף/ת החודש שעבר: <b>${esc(mem(ch.id).name)}</b> עם ${ch.pts} נקודות.</p>`;
   const head=!me?'':mine.length?`<h2>תורך היום: ${mine.map(c=>esc(c.name)).join(', ')}</h2>`
     :pend.length?`<h2>אין לך תור פתוח. רוצה לעזור ולקבל נקודות?</h2>`:`<h2>כל המטלות של היום בוצעו. כל הכבוד לכולם!</h2>`;
-  const order=cs; /* fixed order: a finished chore stays where it was */
+  /* my chores today come first (and stay first once done), the rest keep their order */
+  const order=me?[...cs.filter(c=>turnOf(c)===me),...cs.filter(c=>turnOf(c)!==me)]:cs;
   const feed=dones().sort((a,b)=>(b.at||0)-(a.at||0)).slice(0,6);
   const doneN=cs.length-pend.length, fam=Math.round(doneN/cs.length*100);
   const goal=`<div class="goal"><div class="row" style="justify-content:space-between"><strong>היעד המשפחתי היום</strong><span>${doneN}/${cs.length}</span></div><div class="bar big"><i style="width:${fam}%"></i></div><span class="small">${fam===100?'הבית מסודר! כל הכבוד לכולם!':'כשכל המטלות של היום בוצעו, הבית מגיע ליעד.'}</span></div>`;
@@ -625,8 +632,9 @@ function todayView(){
   const apq=owner&&S.config.admin?.h?pendings().filter(q=>!q.no&&!S.done[q.id]):[];
   const appr=apq.length?`<h2>תמונות לאישור (${apq.length})</h2><div class="appr">${apq.map(q=>`<div class="apc"><div class="row" style="gap:8px"><span class="av" style="--m:${color(q.by)};width:30px;height:30px;font-size:16px">${esc(ini(q.by))}</span><b>${esc(mem(q.by)?.name||'מישהו')}</b><span>${esc(S.chores[q.c]?.name||'מטלה')}</span><span class="small">· ${new Date(q.at||0).toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'})}</span></div>${q.img?`<img src="${esc(q.img)}" alt="התמונה שנשלחה">`:''}<div class="row"><button class="btn" data-pok="${esc(q.id)}">אישור (+${q.rec?.p|0})</button><button class="btn ghost" data-pno="${esc(q.id)}">לא מאושר</button></div></div>`).join('')}</div>`:'';
   const bell=me&&pushState()==='ask'?`<div class="champ"><b>🔔 רוצים התראות?</b><span>תזכורת ב-17:00 על התור שלך, ועדכון כשמישהו מסיים מטלה.</span><button class="btn" data-bell="1">הפעלת התראות</button></div>`:me&&pushState()==='ios'?`<p class="small">🔔 כדי לקבל התראות באייפון, מוסיפים את האפליקציה למסך הבית (שיתוף ← הוספה למסך הבית) ופותחים אותה משם.</p>`:'';
-  return `<div class="grid2"><section>${appr}${bell}${champ}${fresh}${asks}${warn}${norm}${head}
-    <ul class="list">${order.map(taskRow).join('')}</ul>${goals}
+  return `<div class="grid2"><section>${appr}${asks}${head}
+    <ul class="list">${order.map(taskRow).join('')}</ul>
+    <div class="hero">${heroHTML}</div>${bell}${champ}${fresh}${warn}${norm}${goals}
     <p class="small">כל אחד יכול לעשות כל מטלה ולקבל עליה נקודות. מי שעושה את התור שלו מקבל +2. רצף נשמר כל עוד לא עוברות 48 שעות בלי מטלה, ואחרי שבוע רצף כל הנקודות שווות פי 1.5.</p></section>
     <aside>${me?`<h2>התגים שלי</h2><div class="badges">${BADGES.map(b=>{const has=mb.some(x=>x.k===b.k);return `<span class="badge${has?' on':''}" title="${esc(b.d)}"><b>${esc(b.i)}</b>${esc(b.n)}<small>${esc(b.d)}</small></span>`}).join('')}</div>`:''}<h2>מה קרה לאחרונה</h2><div class="board"><ul class="list feed">${feed.length?feed.map(d=>`<li><span class="av" style="--m:${color(d.by)};width:30px;height:30px;font-size:16px">${esc(ini(d.by))}</span><span><b>${esc(mem(d.by)?.name||'מישהו')}</b> ${esc(S.chores[d.c]?.name||'מטלה')} <span class="small">· +${d.p|0} · ${esc(new Date(d.at||0).toLocaleString('he-IL',{weekday:'short',hour:'2-digit',minute:'2-digit'}))}</span></span></li>`).join(''):'<li class="small">עוד לא בוצעו מטלות. מי יהיה הראשון?</li>'}</ul></div></aside></div>`;
 }
