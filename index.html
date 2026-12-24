@@ -98,26 +98,24 @@ h2{font-size:23px;font-weight:800;margin:26px 0 12px;line-height:1.25}
 .board{background:linear-gradient(160deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:22px;padding:6px 18px 12px}
 .rank{display:grid;grid-template-columns:30px 38px minmax(0,1fr) auto;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
 .rank:last-child:not(.me){border:0}
-.rank strong{font-size:18px}
+.rank strong{font-size:21px}
 .rank .n{font-size:15px;font-weight:800;text-align:center;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--track)}
 .rank:nth-child(1) .n{background:var(--gold);color:#3a2a00;box-shadow:0 0 14px rgba(255,210,63,.6)}.rank:nth-child(2) .n{background:#cfd6e6;color:#2a3040}.rank:nth-child(3) .n{background:#f0a875;color:#4a2208}
-.rank.me{margin:6px -10px;padding:14px 10px;border:2px solid var(--lime);border-radius:18px;background:rgba(182,255,59,.1)}.rank.me strong{font-size:21px}
+.rank.me{margin:6px -10px;padding:14px 10px;border:2px solid var(--lime);border-radius:18px;background:rgba(182,255,59,.1)}.rank.me strong{font-size:24px}
 .meTag{background:var(--lime);color:#0a0e15;font-size:14px;font-weight:800;border-radius:99px;padding:1px 10px}
-.rank b{font-size:26px;font-weight:800;color:var(--acc2);text-shadow:0 0 12px rgba(56,232,255,.4)}
+.rank b{font-size:32px;font-weight:800;color:var(--acc2);text-shadow:0 0 12px rgba(56,232,255,.4)}
 .rank .bar{height:8px;margin-top:6px}
 .flame{display:inline-flex;align-items:center;gap:2px;color:#ff8a3d;font-weight:800}
-.flame svg{width:16px;height:16px}
+.flame svg{width:16px;height:16px}.rank .flame{font-size:18px}.rank .flame svg{width:20px;height:20px}
 .feed li{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
 .feed li:last-child{border:0}
 .prize{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;padding:12px 0;border-bottom:1px solid var(--line)}
 .prize:last-child{border:0}
-.prize strong{font-size:19px}.prize .pn{font-size:16px;font-weight:700;color:var(--gold)}
+.prize strong{font-size:22px}.prize .pn{font-size:18px;align-self:center;font-weight:700;color:var(--gold)}
 .prizeBig{position:relative;display:grid;justify-items:center;text-align:center;gap:4px;margin-top:18px;padding:24px 18px;border-radius:28px;background:linear-gradient(135deg,#ffe27a,#ffb020);color:#2a1a00;box-shadow:0 0 34px rgba(255,190,50,.45)}
-.prizeBig .gift{font-size:64px;line-height:1.1}.prizeBig .pk{font-size:17px;font-weight:700}
-.prizeBig b{font-size:clamp(30px,9vw,42px);line-height:1.15;font-weight:800;overflow-wrap:anywhere;max-width:100%}.prizeBig .pl{font-size:17px;font-weight:700;margin-top:4px}
-.more{margin-top:22px}.more summary{cursor:pointer;min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:16px;background:var(--card);font-weight:700;list-style:none}
-.more summary::-webkit-details-marker{display:none}.more summary::after{content:'▾';margin-inline-start:8px}.more[open] summary::after{content:'▴'}
-.prize .bar{grid-column:1/-1;height:8px}
+.prizeBig .gift{font-size:64px;line-height:1.1}.prizeBig .pk{font-size:20px;font-weight:700}
+.prizeBig b{font-size:clamp(34px,10vw,46px);line-height:1.15;font-weight:800;overflow-wrap:anywhere;max-width:100%}.prizeBig .pl{font-size:19px;font-weight:700;margin-top:4px}
+.prize .bar{grid-column:1/-1;height:12px}
 .btn{border:0;border-radius:16px;padding:10px 20px;min-height:46px;font-weight:800;background:linear-gradient(135deg,var(--acc),#ff8a3d);color:#fff;box-shadow:0 0 16px rgba(255,79,216,.35)}
 .btn:active{transform:scale(.96)}
 .btn.ghost{background:var(--card);color:var(--ink);border:1px solid var(--line);box-shadow:none}
@@ -175,12 +173,6 @@ input.n{width:80px}
 .empty{padding:24px;text-align:center;background:var(--card);border-radius:22px}
 .grid2{display:grid;gap:6px}
 @media(min-width:900px){.wrap{max-width:1080px}.grid2{grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:28px}.hero{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr)}}
-.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}
-.badge{display:grid;justify-items:center;text-align:center;gap:3px;padding:12px 6px;border-radius:20px;font-size:13px;color:var(--mute);background:rgba(255,255,255,.02);border:1px dashed var(--line)}
-.badge b{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--track);font-size:18px;font-weight:800}
-.badge small{font-size:11px;font-weight:400}
-.badge.on{color:var(--ink);border:1px solid var(--line);background:var(--card)}
-.badge.on b{background:linear-gradient(160deg,var(--gold),#ff8a3d);color:#2a1a00;box-shadow:0 0 16px rgba(255,210,63,.55)}
 .confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:29}
 .flash{position:fixed;inset:0;pointer-events:none;z-index:28;background:radial-gradient(circle at 50% 42%,rgba(255,79,216,.45),rgba(56,232,255,.15) 40%,transparent 70%);animation:flash .7s ease-out forwards}
 @keyframes flash{from{opacity:1}to{opacity:0}}
@@ -192,11 +184,6 @@ input.n{width:80px}
 .champ{display:grid;gap:6px;padding:18px 20px;border-radius:22px;background:linear-gradient(135deg,#ffb020,#ff3d8b);color:#fff;box-shadow:0 0 26px rgba(255,90,120,.4);margin-bottom:8px}
 .champ b{font-size:21px;font-weight:800}.champ span{font-size:15px}
 .champ .btn{background:#fff;color:#ff3d8b;justify-self:start;margin-top:6px;box-shadow:none}
-.goals{display:grid;grid-template-columns:1fr;gap:10px;margin:14px 0 4px}
-@media(min-width:700px){.goals{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.gcard{display:grid;gap:5px;padding:12px 14px;border-radius:20px;background:linear-gradient(160deg,var(--card2),var(--card));border:1px solid var(--line)}
-.gcard b{font-size:16px;line-height:1.3}.gcard .bar{height:8px}
-.gcard.near{border-color:var(--lime);box-shadow:0 0 18px rgba(182,255,59,.25)}.gcard.near .gk{color:var(--lime)}.gcard.near .bar i{background:var(--lime)}
 .gk{font-size:12px;font-weight:800;color:var(--acc2);letter-spacing:.02em}
 .fresh,.swapc{display:grid;gap:8px;padding:16px 18px;border-radius:22px;background:linear-gradient(135deg,#1f6fff,#0fb3c9);color:#fff;margin-bottom:10px;box-shadow:0 0 24px rgba(80,120,255,.35)}
 .fresh .gk{color:#bff6ff}.fresh b{font-size:19px}.fresh .btn,.swapc .btn{background:#fff;color:#4a3aff;justify-self:start;box-shadow:none}
@@ -212,9 +199,6 @@ input.n{width:80px}
 .dt{display:grid;gap:6px;padding:10px 12px;border-radius:16px;background:rgba(255,255,255,.03);border:1px solid var(--line)}
 .dt b{color:var(--m)}.dt.me{border-color:var(--m);box-shadow:0 0 14px color-mix(in srgb,var(--m) 35%,transparent)}
 .vs{text-align:center;font-weight:800;color:var(--gold);letter-spacing:.1em;font-size:13px;margin:-4px 0}
-.hall .hrow{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
-.hall .hrow:last-of-type{border:0}.hall .hrow>div{display:grid}
-.hall .hrow.big b{color:var(--gold)}.trophy{font-size:24px}
 .emo{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:8px;margin-top:12px}
 .emo button{font-size:28px;height:54px;border-radius:16px;border:1px solid var(--line);background:var(--card);padding:0}
 .emo button[aria-pressed=true]{border-color:var(--acc);box-shadow:0 0 14px rgba(255,79,216,.5)}
@@ -324,8 +308,8 @@ input.n{width:80px}
       <li><b>3</b><span>לוחצים על הכפתור הירוק <strong>סיימתי</strong>. אם צריך תמונה, המצלמה נפתחת ואחד ההורים מאשר.</span></li>
     </ol>
     <p>זהו. על כל מטלה מקבלים נקודות, ועם הנקודות זוכים בפרסים.</p>
-    <p class="small">אי אפשר היום? לוחצים "לבקש ממישהו להחליף אותי". רוצים לעזור? לוחצים "עשיתי" ליד מטלה של מישהו אחר.</p>
-    <p class="small">התור שלך שווה +2 נקודות. שבוע שלם של רצף שווה נקודות פי 1.5. הרצף נשבר אחרי 48 שעות בלי מטלה.</p>
+    <p>אי אפשר היום? לוחצים "לבקש ממישהו להחליף אותי". רוצים לעזור? לוחצים "עשיתי" ליד מטלה של מישהו אחר.</p>
+    <p>התור שלך שווה +2 נקודות. שבוע שלם של רצף שווה נקודות פי 1.5. הרצף נשבר אחרי 48 שעות בלי מטלה.</p>
     <button class="btn" id="helpOk" type="button">הבנתי</button>
   </div>
 </div>
@@ -480,15 +464,6 @@ function duel(ws){return cached('du'+ws,()=>{
 })}
 function duelCard(ws){const du=duel(ws);if(!du.teams[1].ids.length)return '';const mx=Math.max(1,du.teams[0].avg,du.teams[1].avg),mine=du.teams.findIndex(t=>t.ids.includes(me));
   return `<div class="duel"><span class="gk">דו־קרב השבוע · למנצחים +${DUELB}</span>${du.teams.map((t,i)=>`<div class="dt${i===mine?' me':''}" style="--m:${t.col}"><div class="row" style="justify-content:space-between"><b>${t.name}${i===mine?' (את/ה)':''}</b><span>${t.avg} נק׳ לאדם</span></div><div class="avs">${t.ids.map(id=>`<span class="av" style="--m:${color(id)}">${esc(ini(id))}</span>`).join('')}</div><div class="bar"><i style="width:${Math.round(t.avg/mx*100)}%"></i></div></div>`).join('<div class="vs">VS</div>')}<span class="small">נספר הממוצע לאדם, כך שגם קבוצה קטנה יכולה לנצח.</span></div>`}
-function ptsInRound(mid,r){return dones().filter(d=>d.by===mid&&roundOf(d.d)===r).reduce((s,d)=>s+(d.p|0),0)+bonuses(mid).filter(b=>roundOf(b.d)===r).reduce((s,b)=>s+b.p,0)}
-function hallView(){
-  const rows=[];
-  for(let mk='2026-12';mk<today().slice(0,7);){const ch=champion(mk);if(ch)rows.push({t:'אלוף/ת '+pd(mk+'-01').toLocaleDateString('he-IL',{month:'long',year:'numeric'}),id:ch.id,p:ch.pts});const d=pd(mk+'-01');d.setMonth(d.getMonth()+1);mk=ds(d).slice(0,7)}
-  for(let rr=0;rr<roundOf(today());rr++){let best='',bp=0;members().forEach(m=>{const v=ptsInRound(m.id,rr);if(v>bp){bp=v;best=m.id}});const a=2026*12+11+rr*2;if(best)rows.push({t:'זוכה הפרס הגדול · '+new Date(Math.floor(a/12),a%12,1).toLocaleDateString('he-IL',{month:'long'})+'–'+new Date(Math.floor((a+1)/12),(a+1)%12,1).toLocaleDateString('he-IL',{month:'long',year:'numeric'}),id:best,p:bp,big:1})}
-  if(!rows.length)return '';
-  return `<h2>היכל התהילה 🏆</h2><div class="board hall">${rows.reverse().map(x=>`<div class="hrow${x.big?' big':''}"><span class="av" style="--m:${color(x.id)}">${esc(ini(x.id))}</span><div><b>${esc(mem(x.id)?.name||'')}</b><span class="small">${esc(x.t)} · ${x.p} נק׳</span></div><span class="trophy">${x.big?'🏆':'👑'}</span></div>`).join('')}
-</div>`;
-}
 function monthPts(mid){const r=roundOf(today());return dones().filter(d=>d.by===mid&&roundOf(d.d)===r).reduce((s,d)=>s+(d.p|0),0)+bonuses(mid).filter(b=>roundOf(b.d)===r).reduce((s,b)=>s+b.p,0)}
 function totalPts(mid){return dones().filter(d=>d.by===mid).reduce((s,d)=>s+(d.p|0),0)+bonuses(mid).reduce((s,b)=>s+b.p,0)}
 function level(t){let l=0;LEVELS.forEach((x,i)=>{if(t>=x[0])l=i});return {i:l+1,name:LEVELS[l][1],next:LEVELS[l+1]?.[0]}}
@@ -618,25 +593,6 @@ function taskRow(c){
   </li>`;
 }
 
-/* family goal and weekly challenge */
-function goalsView(){
-  const ws=wkStart(today()), fw=famWeek(ws);
-  let goals='';
-  if(me){
-    const cp=chalProg(me,ws);
-    goals=`<div class="goals">
-      <div class="gcard${fw.pct>=FAMGOAL?' near':''}"><span class="gk">יעד משפחתי השבוע</span><b>${fw.done}/${fw.exp} · ${fw.pct}%</b><div class="bar"><i style="width:${fw.pct}%"></i></div><span class="small">${fw.pct>=FAMGOAL?'עומדים ביעד! ':''}ב-${FAMGOAL}% כולם מקבלים +${FAMB}</span></div>
-      <div class="gcard${cp.ok?' near':''}"><span class="gk">אתגר השבוע</span><b>${esc(cp.c.t)}</b><div class="bar"><i style="width:${Math.round(cp.v/cp.c.n*100)}%"></i></div><span class="small">${cp.ok?'הושלם! +'+CHALB:cp.v+'/'+cp.c.n+' · פרס +'+CHALB}</span></div>
-    </div>`;
-  }
-  return goals;
-}
-function badgesView(){
-  if(!me)return '';
-  const mb=badges(me);
-  return `<h2>התגים שלי</h2><div class="badges">${BADGES.map(b=>{const has=mb.some(x=>x.k===b.k);return `<span class="badge${has?' on':''}" title="${esc(b.d)}"><b>${esc(b.i)}</b>${esc(b.n)}<small>${esc(b.d)}</small></span>`}).join('')}</div>`;
-}
-
 function todayView(){
   const cs=chores();
   if(!cs.length)return `<div class="empty"><p>עוד אין מטלות.</p><button class="btn" data-tab="settings">הוספת מטלות בהגדרות</button></div>`;
@@ -691,8 +647,7 @@ function todayView(){
     <aside><h2>מה קרה לאחרונה</h2><div class="board"><ul class="list feed">${feed.length?feed.map(d=>`<li><span class="av" style="--m:${color(d.by)};width:30px;height:30px;font-size:16px">${esc(ini(d.by))}</span><span><b>${esc(mem(d.by)?.name||'מישהו')}</b> ${esc(S.chores[d.c]?.name||'מטלה')} <span class="small">· +${d.p|0} · ${esc(new Date(d.at||0).toLocaleString('he-IL',{weekday:'short',hour:'2-digit',minute:'2-digit'}))}</span></span></li>`).join(''):'<li class="small">עוד לא בוצעו מטלות. מי יהיה הראשון?</li>'}</ul></div></aside></div>`;
 }
 
-/* the table screen: the prize, who leads, the prizes on the way. Everything else waits behind "more" */
-let moreOpen=false;
+/* the table screen: the prize, who leads, the prizes on the way. Nothing else, on purpose */
 function boardView(){
   const r=ranking(), max=Math.max(1,...r.map(x=>x.mp)), left=roundInfo().left;
   const mine=me?monthPts(me):0, pr=[...prizes()].sort((a,b)=>(a.pts|0)-(b.pts|0)), grand=S.config.prizes?.grand;
@@ -705,15 +660,8 @@ function boardView(){
       <div class="bar"><i style="width:${Math.round(m.mp/max*100)}%"></i></div></div>
       <b>${m.mp}</b></div>`}).join('')||'<p class="small">אין עדיין בני בית.</p>'}</div>`;
   const list=pr.length?`<h2>פרסים בדרך</h2><div class="board">${pr.map(p=>{const need=p.pts|0,pc=need?Math.min(100,Math.round(mine/need*100)):0;return `<div class="prize"><strong>${esc(p.name||'פרס בלי שם')}</strong><span class="pn">${!me?need+' נק׳':mine>=need?'הגעת! 🎉':'עוד '+(need-mine)+' נק׳'}</span>${me?`<div class="bar" style="--m:${color(me)}"><i style="width:${pc}%"></i></div>`:''}</div>`}).join('')}</div>`:'';
-  const t=monthTotals(month()), top=Object.entries(t).filter(([id])=>mem(id)).sort((a,b)=>b[1]-a[1])[0];
-  const more=`<details class="more" id="more"${moreOpen?' open':''}><summary>עוד: אתגרים, תגים ואלופים</summary>
-    ${goalsView()}${top?`<div class="champ" style="margin-top:12px"><b>👑 מוביל/ה החודש: ${esc(mem(top[0]).name)}</b><span>מקום ראשון בסוף החודש = יומיים בלי תורות.</span></div>`:''}
-    ${badgesView()}${hallView()}</details>`;
-  return `<div class="grid2"><section>${big}<h2>מי מוביל?</h2>${table}</section><aside>${list}${more}</aside></div>`;
+  return `<div class="grid2"><section>${big}<h2>מי מוביל?</h2>${table}</section><aside>${list}</aside></div>`;
 }
-/* a refresh must not close the "more" part while someone reads it ("toggle" doesn't bubble, so listen on the way down) */
-document.addEventListener('toggle',e=>{if(e.target.id==='more')moreOpen=e.target.open},true);
-
 function settingsView(){
   const ms=members(), cs=chores(), pr=prizes();
   const fopt=v=>FREQ.map(([n,l])=>`<option value="${n}"${n===(v|0)?' selected':''}>${l}</option>`).join('');
