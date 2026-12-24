@@ -74,9 +74,6 @@ h2{font-size:23px;font-weight:800;margin:26px 0 12px;line-height:1.25}
 .do:active{transform:scale(.97)}
 .do.main{width:100%;min-height:68px;border-radius:22px;font-size:25px;background:var(--lime);color:#0a0e15;display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:0 0 22px rgba(182,255,59,.35)}
 .do.main svg{width:30px;height:30px;flex:none}
-.state{display:flex;align-items:center;justify-content:center;gap:8px;font-weight:800;color:var(--lime)}
-.state svg{width:26px;height:26px;flex:none}.state svg path{stroke:currentColor}
-.state.wait{color:var(--gold)}.task.my .state{font-size:20px;flex-wrap:wrap}
 .lnk{border:0;background:none;color:var(--mute);text-decoration:underline;text-underline-offset:3px;min-height:44px;padding:6px 8px;font-size:15px}
 .swp{grid-column:1/-1;display:grid;justify-items:center;margin-block:-4px -8px;font-size:15px;text-align:center}
 .lead{margin:22px 0 14px}.lead h2{font-size:clamp(27px,7.6vw,34px);margin:0;line-height:1.2}.lead p{margin:6px 0 0;font-size:18px;line-height:1.4}
@@ -86,11 +83,12 @@ h2{font-size:23px;font-weight:800;margin:26px 0 12px;line-height:1.25}
 .task.mine{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc),0 0 22px rgba(255,79,216,.3)}
 .ico{width:56px;height:56px;border-radius:18px;display:grid;place-items:center;background:var(--c);box-shadow:0 0 18px color-mix(in srgb,var(--c) 60%,transparent)}
 .ico svg{width:32px;height:32px}
-.task.done .ico{filter:grayscale(.9);opacity:.45;box-shadow:none}
 .tn{font-weight:700;font-size:19px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
 .tn .pp{font-size:13px;font-weight:800;color:#0a0e15;background:var(--c);padding:2px 9px;border-radius:99px}
-.task.done .tn{color:var(--mute)}.task.done .nm{text-decoration:line-through;text-decoration-thickness:2px}
-.task.done .tn .pp{background:var(--lime)}
+.dnH{font-size:15px;font-weight:700;color:var(--mute);margin:18px 0 2px}.dnL{gap:0}
+.dn{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:10px;align-items:center;min-height:46px;padding:1px 4px;border-bottom:1px solid var(--line);font-size:15px;color:var(--mute);font-weight:400}
+.dn:last-child{border:0}.dn .ck{width:22px;height:22px;border-radius:50%;background:var(--track);display:grid;place-items:center}.dn .ck svg{width:14px;height:14px}.dn .ck svg path{stroke:var(--lime)}
+.dn .nm{text-decoration:line-through}.dn .by{font-size:14px}
 .meta{display:flex;flex-wrap:wrap;gap:2px 10px;font-size:15px;color:var(--mute);align-items:center;margin-top:2px;font-weight:400}
 .pts{display:none}
 .chip{display:inline-flex;align-items:center;gap:5px;color:var(--ink);font-weight:500}
@@ -100,6 +98,7 @@ h2{font-size:23px;font-weight:800;margin:26px 0 12px;line-height:1.25}
 .board{background:linear-gradient(160deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:22px;padding:6px 18px 12px}
 .rank{display:grid;grid-template-columns:30px 38px minmax(0,1fr) auto;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
 .rank:last-child:not(.me){border:0}
+.rank strong{font-size:18px}
 .rank .n{font-size:15px;font-weight:800;text-align:center;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--track)}
 .rank:nth-child(1) .n{background:var(--gold);color:#3a2a00;box-shadow:0 0 14px rgba(255,210,63,.6)}.rank:nth-child(2) .n{background:#cfd6e6;color:#2a3040}.rank:nth-child(3) .n{background:#f0a875;color:#4a2208}
 .rank.me{margin:6px -10px;padding:14px 10px;border:2px solid var(--lime);border-radius:18px;background:rgba(182,255,59,.1)}.rank.me strong{font-size:21px}
@@ -112,6 +111,12 @@ h2{font-size:23px;font-weight:800;margin:26px 0 12px;line-height:1.25}
 .feed li:last-child{border:0}
 .prize{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;padding:12px 0;border-bottom:1px solid var(--line)}
 .prize:last-child{border:0}
+.prize strong{font-size:19px}.prize .pn{font-size:16px;font-weight:700;color:var(--gold)}
+.prizeBig{position:relative;display:grid;justify-items:center;text-align:center;gap:4px;margin-top:18px;padding:24px 18px;border-radius:28px;background:linear-gradient(135deg,#ffe27a,#ffb020);color:#2a1a00;box-shadow:0 0 34px rgba(255,190,50,.45)}
+.prizeBig .gift{font-size:64px;line-height:1.1}.prizeBig .pk{font-size:17px;font-weight:700}
+.prizeBig b{font-size:clamp(30px,9vw,42px);line-height:1.15;font-weight:800;overflow-wrap:anywhere;max-width:100%}.prizeBig .pl{font-size:17px;font-weight:700;margin-top:4px}
+.more{margin-top:22px}.more summary{cursor:pointer;min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:16px;background:var(--card);font-weight:700;list-style:none}
+.more summary::-webkit-details-marker{display:none}.more summary::after{content:'▾';margin-inline-start:8px}.more[open] summary::after{content:'▴'}
 .prize .bar{grid-column:1/-1;height:8px}
 .btn{border:0;border-radius:16px;padding:10px 20px;min-height:46px;font-weight:800;background:linear-gradient(135deg,var(--acc),#ff8a3d);color:#fff;box-shadow:0 0 16px rgba(255,79,216,.35)}
 .btn:active{transform:scale(.96)}
@@ -187,9 +192,8 @@ input.n{width:80px}
 .champ{display:grid;gap:6px;padding:18px 20px;border-radius:22px;background:linear-gradient(135deg,#ffb020,#ff3d8b);color:#fff;box-shadow:0 0 26px rgba(255,90,120,.4);margin-bottom:8px}
 .champ b{font-size:21px;font-weight:800}.champ span{font-size:15px}
 .champ .btn{background:#fff;color:#ff3d8b;justify-self:start;margin-top:6px;box-shadow:none}
-.champ.grand{background:linear-gradient(135deg,#1f6fff,#38e8ff);box-shadow:0 0 26px rgba(56,232,255,.35)}
 .goals{display:grid;grid-template-columns:1fr;gap:10px;margin:14px 0 4px}
-@media(min-width:700px){.goals{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:700px){.goals{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .gcard{display:grid;gap:5px;padding:12px 14px;border-radius:20px;background:linear-gradient(160deg,var(--card2),var(--card));border:1px solid var(--line)}
 .gcard b{font-size:16px;line-height:1.3}.gcard .bar{height:8px}
 .gcard.near{border-color:var(--lime);box-shadow:0 0 18px rgba(182,255,59,.25)}.gcard.near .gk{color:var(--lime)}.gcard.near .bar i{background:var(--lime)}
@@ -321,6 +325,7 @@ input.n{width:80px}
     </ol>
     <p>זהו. על כל מטלה מקבלים נקודות, ועם הנקודות זוכים בפרסים.</p>
     <p class="small">אי אפשר היום? לוחצים "לבקש ממישהו להחליף אותי". רוצים לעזור? לוחצים "עשיתי" ליד מטלה של מישהו אחר.</p>
+    <p class="small">התור שלך שווה +2 נקודות. שבוע שלם של רצף שווה נקודות פי 1.5. הרצף נשבר אחרי 48 שעות בלי מטלה.</p>
     <button class="btn" id="helpOk" type="button">הבנתי</button>
   </div>
 </div>
@@ -480,7 +485,8 @@ function hallView(){
   const rows=[];
   for(let mk='2026-12';mk<today().slice(0,7);){const ch=champion(mk);if(ch)rows.push({t:'אלוף/ת '+pd(mk+'-01').toLocaleDateString('he-IL',{month:'long',year:'numeric'}),id:ch.id,p:ch.pts});const d=pd(mk+'-01');d.setMonth(d.getMonth()+1);mk=ds(d).slice(0,7)}
   for(let rr=0;rr<roundOf(today());rr++){let best='',bp=0;members().forEach(m=>{const v=ptsInRound(m.id,rr);if(v>bp){bp=v;best=m.id}});const a=2026*12+11+rr*2;if(best)rows.push({t:'זוכה הפרס הגדול · '+new Date(Math.floor(a/12),a%12,1).toLocaleDateString('he-IL',{month:'long'})+'–'+new Date(Math.floor((a+1)/12),(a+1)%12,1).toLocaleDateString('he-IL',{month:'long',year:'numeric'}),id:best,p:bp,big:1})}
-  return `<h2>היכל התהילה 🏆</h2><div class="board hall">${rows.length?rows.reverse().map(x=>`<div class="hrow${x.big?' big':''}"><span class="av" style="--m:${color(x.id)}">${esc(ini(x.id))}</span><div><b>${esc(mem(x.id)?.name||'')}</b><span class="small">${esc(x.t)} · ${x.p} נק׳</span></div><span class="trophy">${x.big?'🏆':'👑'}</span></div>`).join(''):'<p class="small">עוד אין אלופים. האלוף/ה הראשון/ה ייכנס/תיכנס לכאן בסוף דצמבר!</p>'}
+  if(!rows.length)return '';
+  return `<h2>היכל התהילה 🏆</h2><div class="board hall">${rows.reverse().map(x=>`<div class="hrow${x.big?' big':''}"><span class="av" style="--m:${color(x.id)}">${esc(ini(x.id))}</span><div><b>${esc(mem(x.id)?.name||'')}</b><span class="small">${esc(x.t)} · ${x.p} נק׳</span></div><span class="trophy">${x.big?'🏆':'👑'}</span></div>`).join('')}
 </div>`;
 }
 function monthPts(mid){const r=roundOf(today());return dones().filter(d=>d.by===mid&&roundOf(d.d)===r).reduce((s,d)=>s+(d.p|0),0)+bonuses(mid).filter(b=>roundOf(b.d)===r).reduce((s,b)=>s+b.p,0)}
@@ -555,8 +561,8 @@ function render(){
       <div class="stat fire${st.days>=7?' on':''}"><b>${FIRE}${st.days}${st.shields?`<em class="shield" title="מגני רצף">🛡️${st.shields>1?'×'+st.shields:''}</em>`:''}</b><span>${st.days>=7?'רצף! הנקודות פי 1.5':st.days?'ימי רצף · עוד '+(7-st.days)+' לבונוס':'ימי רצף'}</span></div>
       <div class="lvl"><div class="row"><span>רמה ${lv.i} · ${esc(lv.name)}</span><span class="small">${lv.next?'עוד '+(lv.next-t)+' נק׳ לרמה הבאה':'הרמה הכי גבוהה!'}</span></div><div class="bar"><i style="width:${lv.next?Math.round((t-lo)/(lv.next-lo)*100):100}%"></i></div></div>`;
   }else h+=`<div class="stat"><b>–</b><span>הנקודות שלי</span></div><div class="stat fire"><b>${FIRE}0</b><span>ימי רצף</span></div>`;
-  /* on the today screen the chores come first, and the ring and stats follow them */
-  heroHTML=h; $('#hero').innerHTML=tab==='today'?'':h; $('#hero').hidden=tab==='today';
+  /* on the today screen the chores come first, and the ring and stats follow them; the table screen starts with the prize */
+  heroHTML=h; $('#hero').innerHTML=tab==='settings'?h:''; $('#hero').hidden=tab!=='settings';
   const main=$('#main');
   if(!live&&!members().length&&!chores().length){main.innerHTML='<p class="small">טוען את מטלות הבית…</p>';return}
   hideSplash();
@@ -585,43 +591,40 @@ function extra(c,d,turn){
   return '';
 }
 function taskRow(c){
-  const p=period(c), d=S.done[doneKey(c,p)], turn=turnOf(c), mine=turn===me&&!d;
+  const p=period(c), d=S.done[doneKey(c,p)], turn=turnOf(c);
   const left=diffD(p.end,today());
   let when=c.hint?esc(c.hint):'';
   if(c.freq>1)when+=(when?' · ':'')+(left>0?`עד ${left===1?'מחר':'בעוד '+left+' ימים'}`:'עד היום');
   const pq=!d&&S.pending?.[doneKey(c,p)];
   const who=pq&&!pq.no?`<span class="chip wait"><span class="dot" style="--m:${color(pq.by)}"></span>📷 התמונה של ${esc(mem(pq.by)?.name||'מישהו')} בבדיקה</span>`
     :pq&&pq.no&&pq.by===me?`<span class="chip no">התמונה לא אושרה${pq.why?': '+esc(pq.why):''}. אפשר לצלם שוב</span>`
-    :d?`<span class="chip"><span class="dot" style="--m:${color(d.by)}"></span>בוצע ע״י ${esc(mem(d.by)?.name||'מישהו')}${d.by!==turn&&turn?' (עזרה!)':''}</span>`
     :`<span class="chip"><span class="dot" style="--m:${color(turn)}"></span>התור של ${esc(mem(turn)?.name||'–')}</span>`;
   const base=c.pts|0, ic=icon(c);
+  /* a finished chore is one slim line, so what is still to do stands out */
+  if(d)return `<li class="dn"><span class="ck" aria-hidden="true">${CHECK}</span>
+    <div><span class="nm">${esc(c.name)}</span> <span class="by">${d.by===me?'עשית':esc(mem(d.by)?.name||'מישהו')}${d.by!==turn&&turn?' (עזרה!)':''} · <bdi dir="ltr">+${d.p|0}</bdi></span></div>
+    <div class="row">${extra(c,d,turn)}${d.by===me?`<button class="lnk" data-done="${esc(c.id)}" aria-label="ביטול הסימון של ${esc(c.name)}">ביטול</button>`:''}</div></li>`;
   const my=!!me&&turn===me, wait=pq&&!pq.no, sw=(S.swaps||{})[doneKey(c,p)];
   /* the button always says in words what a tap does */
-  const act=d?(d.by===me?`<button class="lnk" data-done="${esc(c.id)}" aria-label="ביטול הסימון של ${esc(c.name)}">ביטול</button>`:'')
-    :wait?''
+  const act=wait?''
     :my?`<button class="do main" data-done="${esc(c.id)}">${c.photo?CAM:CHECK.replace('#fff','currentColor')}${c.photo?'סיימתי, לצלם':'סיימתי'}</button>`
     :`<button class="do" data-done="${esc(c.id)}" aria-label="עשיתי את ${esc(c.name)}">עשיתי</button>`;
-  const state=d?`<span class="state">${CHECK}בוצע</span>`:wait&&my?`<span class="state wait">ממתין לאישור הורה</span>`:'';
-  const swp=my&&!d&&!wait&&!(sw&&sw.st==='p')?`<div class="swp"><button class="lnk" data-swap="${esc(c.id)}">לבקש ממישהו להחליף אותי</button></div>`:'';
-  return `<li class="task${d?' done':''}${mine?' mine':''}${my?' my':''}" style="--c:${ic.c}">
+  const swp=my&&!wait&&!(sw&&sw.st==='p')?`<div class="swp"><button class="lnk" data-swap="${esc(c.id)}">לבקש ממישהו להחליף אותי</button></div>`:'';
+  return `<li class="task${my&&!wait?' mine my':''}" style="--c:${ic.c}">
     <span class="ico" aria-hidden="true">${ic.svg}</span>
-    <div><div class="tn"><span class="nm">${esc(c.name)}</span><span class="pp">${d?'<bdi dir="ltr">+'+(d.p|0)+'</bdi>':base+' נק׳'}</span></div>
-      <div class="meta">${my&&!d&&!pq?'':who}${when?`<span>${when}</span>`:''}${c.photo&&!d&&!my?`<span class="cam">${CAM}צריך צילום</span>`:''}${extra(c,d,turn)}</div></div>
-    <div class="act">${state}${act}</div>${swp}
+    <div><div class="tn"><span class="nm">${esc(c.name)}</span><span class="pp">${base} נק׳</span></div>
+      <div class="meta">${my&&!pq?'':who}${when?`<span>${when}</span>`:''}${c.photo&&!my?`<span class="cam">${CAM}צריך צילום</span>`:''}${extra(c,d,turn)}</div></div>
+    ${act?`<div class="act">${act}</div>`:''}${swp}
   </li>`;
 }
 
-/* next prize, family goal and weekly challenge */
+/* family goal and weekly challenge */
 function goalsView(){
   const ws=wkStart(today()), fw=famWeek(ws);
   let goals='';
   if(me){
-    const rp=monthPts(me), nx=[...prizes()].sort((a,b)=>a.pts-b.pts).find(p=>(p.pts|0)>rp);
-    const prev=[...prizes()].sort((a,b)=>a.pts-b.pts).filter(p=>(p.pts|0)<=rp).pop();
-    const lo=prev?prev.pts|0:0, need=nx?(nx.pts|0)-rp:0, near=nx&&need<=Math.max(8,((nx.pts|0)-lo)*.2);
     const cp=chalProg(me,ws);
     goals=`<div class="goals">
-      ${nx?`<div class="gcard${near?' near':''}"><span class="gk">${near?'כמעט שם!':'הפרס הבא'}</span><b>${esc(nx.name||('פרס של '+(nx.pts|0)+' נק׳'))}</b><div class="bar"><i style="width:${Math.round((rp-lo)/((nx.pts|0)-lo||1)*100)}%"></i></div><span class="small">עוד ${need} נק׳</span></div>`:''}
       <div class="gcard${fw.pct>=FAMGOAL?' near':''}"><span class="gk">יעד משפחתי השבוע</span><b>${fw.done}/${fw.exp} · ${fw.pct}%</b><div class="bar"><i style="width:${fw.pct}%"></i></div><span class="small">${fw.pct>=FAMGOAL?'עומדים ביעד! ':''}ב-${FAMGOAL}% כולם מקבלים +${FAMB}</span></div>
       <div class="gcard${cp.ok?' near':''}"><span class="gk">אתגר השבוע</span><b>${esc(cp.c.t)}</b><div class="bar"><i style="width:${Math.round(cp.v/cp.c.n*100)}%"></i></div><span class="small">${cp.ok?'הושלם! +'+CHALB:cp.v+'/'+cp.c.n+' · פרס +'+CHALB}</span></div>
     </div>`;
@@ -661,8 +664,8 @@ function todayView(){
     :allMine.length?lead(hi+'סיימת להיום! 🎉','כל המטלות שלך בוצעו. כל הכבוד!')
     :pend.length?lead(hi+'אין לך מטלות היום','אפשר לנוח, או לעזור במטלה של מישהו אחר ולקבל נקודות.')
     :lead('כל הבית מסודר! 🎉','כל המטלות של היום בוצעו. כל הכבוד לכולם!');
-  /* my chores come first (and stay first once done), the rest keep their order */
-  const others=cs.filter(c=>!allMine.includes(c));
+  /* my open chores come first, then everyone else's, and finished ones shrink to the bottom */
+  const others=pend.filter(c=>!mine.includes(c)), doneCs=cs.filter(c=>!pend.includes(c));
   const feed=dones().sort((a,b)=>(b.at||0)-(a.at||0)).slice(0,6);
   const ws=wkStart(today());
   const asks=Object.entries(S.swaps||{}).filter(([k,w])=>w.st==='p'&&w.to===me&&w.d===period({freq:S.chores[w.c]?.freq||1},today()).start).map(([k,w])=>`<div class="swapc"><span><b>${esc(mem(w.from)?.name||'מישהו')}</b> מבקש/ת שתעשה/י במקומו/ה את <b>${esc(S.chores[w.c]?.name||'המטלה')}</b></span><div class="row"><button class="btn" data-swapok="${esc(k)}">מסכים/ה</button><button class="btn ghost" data-swapno="${esc(k)}">לא הפעם</button></div></div>`).join('');
@@ -680,31 +683,36 @@ function todayView(){
   const appr=apq.length?`<h2>תמונות לאישור (${apq.length})</h2><div class="appr">${apq.map(q=>`<div class="apc"><div class="row" style="gap:8px"><span class="av" style="--m:${color(q.by)};width:30px;height:30px;font-size:16px">${esc(ini(q.by))}</span><b>${esc(mem(q.by)?.name||'מישהו')}</b><span>${esc(S.chores[q.c]?.name||'מטלה')}</span><span class="small">· ${new Date(q.at||0).toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'})}</span></div>${q.img?`<img src="${esc(q.img)}" alt="התמונה שנשלחה">`:''}<div class="row"><button class="btn" data-pok="${esc(q.id)}">אישור (+${q.rec?.p|0})</button><button class="btn ghost" data-pno="${esc(q.id)}">לא מאושר</button></div></div>`).join('')}</div>`:'';
   const bell=me&&pushState()==='ask'?`<div class="champ"><b>🔔 רוצים התראות?</b><span>תזכורת ב-17:00 על התור שלך, ועדכון כשמישהו מסיים מטלה.</span><button class="btn" data-bell="1">הפעלת התראות</button></div>`:me&&pushState()==='ios'?`<p class="small">🔔 כדי לקבל התראות באייפון, מוסיפים את האפליקציה למסך הבית (שיתוף ← הוספה למסך הבית) ופותחים אותה משם.</p>`:'';
   return `<div class="grid2"><section>${appr}${asks}${head}
-    ${allMine.length?`<ul class="list">${allMine.map(taskRow).join('')}</ul>`:''}
+    ${mine.length?`<ul class="list">${[...todo,...mine.filter(waits)].map(taskRow).join('')}</ul>`:''}
     ${others.length?`<h2>${cm?'המטלות של שאר הבית':'המטלות של היום'}</h2>${cm?'<p class="small" style="margin:-8px 0 12px;font-size:15px">לא חובה. עשית אחת מהן? לוחצים "עשיתי" ומקבלים נקודות.</p>':''}<ul class="list">${others.map(taskRow).join('')}</ul>`:''}
+    ${doneCs.length?`<h3 class="dnH">כבר בוצעו (${doneCs.length})</h3><ul class="list dnL">${doneCs.map(taskRow).join('')}</ul>`:''}
     <button class="btn ghost" data-help="1" style="width:100%;margin-top:14px">❓ איך זה עובד?</button>
     ${warn}<div class="hero">${heroHTML}</div>${bell}${champ}${fresh}${norm}</section>
     <aside><h2>מה קרה לאחרונה</h2><div class="board"><ul class="list feed">${feed.length?feed.map(d=>`<li><span class="av" style="--m:${color(d.by)};width:30px;height:30px;font-size:16px">${esc(ini(d.by))}</span><span><b>${esc(mem(d.by)?.name||'מישהו')}</b> ${esc(S.chores[d.c]?.name||'מטלה')} <span class="small">· +${d.p|0} · ${esc(new Date(d.at||0).toLocaleString('he-IL',{weekday:'short',hour:'2-digit',minute:'2-digit'}))}</span></span></li>`).join(''):'<li class="small">עוד לא בוצעו מטלות. מי יהיה הראשון?</li>'}</ul></div></aside></div>`;
 }
 
+/* the table screen: the prize, who leads, the prizes on the way. Everything else waits behind "more" */
+let moreOpen=false;
 function boardView(){
-  const r=ranking(), max=Math.max(1,...r.map(x=>x.mp));
-  const ri=roundInfo(), mn=ri.st.toLocaleDateString('he-IL',{month:'long'})+'–'+ri.en.toLocaleDateString('he-IL',{month:'long'}), daysLeft=ri.left;
-  const mine=me?monthPts(me):0;
-  const pr=prizes();
-  return `<div class="grid2"><section><h2>טבלת ${esc(mn)}</h2>
-    <p class="small">כל סבב פרסים נמשך חודשיים, ואז הנקודות מתאפסות. נשארו ${daysLeft} ימים לסבב הזה.</p>
-    <div class="board">${r.map((m,i)=>{const st=streak(m.id),lv=level(totalPts(m.id));return `<div class="rank${m.id===me?' me':''}" style="--m:${esc(m.color)}"${m.id===me?' aria-current="true"':''}>
+  const r=ranking(), max=Math.max(1,...r.map(x=>x.mp)), left=roundInfo().left;
+  const mine=me?monthPts(me):0, pr=[...prizes()].sort((a,b)=>(a.pts|0)-(b.pts|0)), grand=S.config.prizes?.grand;
+  const lead=r[0]&&r[0].mp?r[0]:null;
+  const days=left<=0?'היום מסתיים הסבב':left===1?'נשאר יום אחד':'נשארו '+left+' ימים';
+  const big=`<div class="prizeBig"><span class="gift" aria-hidden="true">🎁</span><span class="pk">הפרס הגדול</span><b>${grand?esc(grand):'עוד לא נבחר פרס'}</b><span class="pl">${days}${lead?` · ${lead.id===me?'את/ה במקום הראשון!':'בראש: '+esc(lead.name)}`:''}</span></div>`;
+  const table=`<div class="board">${r.map((m,i)=>{const st=streak(m.id);return `<div class="rank${m.id===me?' me':''}" style="--m:${esc(m.color)}"${m.id===me?' aria-current="true"':''}>
       <span class="n">${i+1}</span><span class="av">${esc(ini(m.id))}</span>
-      <div><div class="row" style="gap:8px"><strong>${esc(m.name)}</strong>${m.id===me?'<span class="meTag">זה אני</span>':''}${st.days?`<span class="flame">${FIRE}${st.days}</span>`:''}<span class="small">רמה ${lv.i} · ${esc(lv.name)} · ${badges(m.id).length} תגים</span></div>
+      <div><div class="row" style="gap:8px"><strong>${esc(m.name)}</strong>${m.id===me?'<span class="meTag">זה אני</span>':''}${st.days?`<span class="flame" title="ימי רצף">${FIRE}${st.days}</span>`:''}</div>
       <div class="bar"><i style="width:${Math.round(m.mp/max*100)}%"></i></div></div>
-      <b>${m.mp}</b></div>`}).join('')||'<p class="small">אין עדיין בני בית.</p>'}</div>
-    ${goalsView()}
-    <p class="small">כל אחד יכול לעשות כל מטלה ולקבל עליה נקודות. מי שעושה את התור שלו מקבל +2. רצף נשמר כל עוד לא עוברות 48 שעות בלי מטלה, ואחרי שבוע רצף כל הנקודות שוות פי 1.5.</p>
-    ${(()=>{const t=monthTotals(today().slice(0,7));let b='',bp=0;Object.entries(t).forEach(([id,p])=>{if(p>bp&&mem(id)){b=id;bp=p}});return b?`<div class="champ" style="margin-top:18px"><b>במרוץ לאלוף/ת החודש: ${esc(mem(b).name)}</b><span>${bp} נקודות החודש. מי שמסיים/ת את החודש ראשון/ה מקבל/ת יומיים בלי תורות.</span></div>`:''})()}${hallView()}</section>
-    <aside>${S.config.prizes?.grand?`<h2>הפרס הגדול של הסבב</h2><div class="champ grand"><b>${esc(S.config.prizes.grand)}</b><span>${r[0]&&r[0].mp?'כרגע מוביל/ה: '+esc(r[0].name)+'. ':''}הזוכה בסוף החודשיים מקבל/ת אותו.</span></div>`:''}<h2>פרסי הסבב (חודשיים)</h2><div class="board">${pr.length?pr.map(p=>{const need=p.pts|0,pc=need?Math.min(100,Math.round(mine/need*100)):0;return `<div class="prize"><strong>${esc(p.name||'פרס בלי שם')}</strong><span class="small">${need} נק׳</span>${me?`<div class="bar" style="--m:${color(me)}"><i style="width:${pc}%"></i></div>`:''}</div>`}).join(''):'<p class="small">עוד לא הוגדרו פרסים. אפשר להוסיף בהגדרות.</p>'}</div>
-    ${me&&pr.length?`<p class="small">הפס מראה כמה ${esc(mem(me)?.name||'')} קרוב/ה לכל פרס בסבב הזה.</p>`:''}${badgesView()}</aside></div>`;
+      <b>${m.mp}</b></div>`}).join('')||'<p class="small">אין עדיין בני בית.</p>'}</div>`;
+  const list=pr.length?`<h2>פרסים בדרך</h2><div class="board">${pr.map(p=>{const need=p.pts|0,pc=need?Math.min(100,Math.round(mine/need*100)):0;return `<div class="prize"><strong>${esc(p.name||'פרס בלי שם')}</strong><span class="pn">${!me?need+' נק׳':mine>=need?'הגעת! 🎉':'עוד '+(need-mine)+' נק׳'}</span>${me?`<div class="bar" style="--m:${color(me)}"><i style="width:${pc}%"></i></div>`:''}</div>`}).join('')}</div>`:'';
+  const t=monthTotals(month()), top=Object.entries(t).filter(([id])=>mem(id)).sort((a,b)=>b[1]-a[1])[0];
+  const more=`<details class="more" id="more"${moreOpen?' open':''}><summary>עוד: אתגרים, תגים ואלופים</summary>
+    ${goalsView()}${top?`<div class="champ" style="margin-top:12px"><b>👑 מוביל/ה החודש: ${esc(mem(top[0]).name)}</b><span>מקום ראשון בסוף החודש = יומיים בלי תורות.</span></div>`:''}
+    ${badgesView()}${hallView()}</details>`;
+  return `<div class="grid2"><section>${big}<h2>מי מוביל?</h2>${table}</section><aside>${list}${more}</aside></div>`;
 }
+/* a refresh must not close the "more" part while someone reads it ("toggle" doesn't bubble, so listen on the way down) */
+document.addEventListener('toggle',e=>{if(e.target.id==='more')moreOpen=e.target.open},true);
 
 function settingsView(){
   const ms=members(), cs=chores(), pr=prizes();
