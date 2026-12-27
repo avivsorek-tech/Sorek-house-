@@ -20,7 +20,7 @@
 :root{color-scheme:dark;
 --bg:#0a0e15;--card:#141a24;--card2:#1b2330;--ink:#f2f5fa;--mute:#98a3b5;--line:#263041;--track:#222c3b;
 --acc:#ff4fd8;--acc2:#38e8ff;--lime:#b6ff3b;--gold:#ffd23f;--soft:#1b2330;--sh:rgba(0,0,0,.45);--hot:var(--acc)}
-*{box-sizing:border-box;min-width:0}
+*{box-sizing:border-box;min-width:0;touch-action:manipulation} /* manipulation: a double tap does not zoom; scrolling and pinching still work */
 body{margin:0;background:radial-gradient(1200px 600px at 80% -10%,#0c3a4a 0,transparent 60%),radial-gradient(900px 500px at -10% 30%,#3a1530 0,transparent 55%),var(--bg);background-attachment:fixed;color:var(--ink);font:500 16px/1.5 Rubik,system-ui,"Segoe UI",Arial,sans-serif;overflow-x:clip;padding-bottom:120px;min-height:100vh}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer}
