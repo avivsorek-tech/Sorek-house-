@@ -34,28 +34,25 @@ h1{font-size:clamp(32px,8vw,46px);line-height:1.05;margin:0;font-weight:800;back
 .meBtn{display:flex;align-items:center;gap:8px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:5px 14px 5px 5px;min-height:46px;font-weight:700;flex:none}
 .av{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;flex:none;background:var(--m,#555);box-shadow:0 0 0 2px rgba(255,255,255,.15),0 0 14px color-mix(in srgb,var(--m,#555) 70%,transparent);font-size:20px}
 .hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:12px;margin-top:18px;padding-bottom:6px}
-.ring,.stat,.lvl{background:linear-gradient(160deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:24px}
-.ring{grid-row:span 2;display:grid;place-items:center;padding:14px 10px;text-align:center;position:relative}
+.ring,.stat{background:linear-gradient(160deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:24px}
+.ring{display:grid;place-items:center;padding:14px 10px;text-align:center;position:relative}
 .ring svg{width:100%;height:auto;display:block;transform:rotate(-90deg);filter:drop-shadow(0 0 10px rgba(255,79,216,.45))}
 .ring .wrapR{display:grid;place-items:center;width:min(100%,180px);margin-inline:auto}.ring .wrapR>*{grid-area:1/1}
 .ring .in{display:grid;place-items:center;align-content:center}
 .ring .big{font-size:44px;font-weight:800;line-height:1}
 .ring .lab{font-size:13px;color:var(--mute);margin-top:4px;font-weight:700}
 .ring p{margin:6px 0 0;font-size:14px;color:var(--mute)}
-.stat{padding:14px 16px;display:grid;align-content:center}
-.stat b{display:flex;align-items:center;gap:6px;font-size:34px;line-height:1.05;font-weight:800;color:var(--acc2);text-shadow:0 0 16px rgba(56,232,255,.45)}
-.stat span{font-size:13px;color:var(--mute);font-weight:500}
+.stat{padding:14px 16px;display:grid;align-content:center;justify-items:center;text-align:center;gap:6px}
+.stat b{display:flex;align-items:center;gap:6px;font-size:50px;line-height:1.05;font-weight:800;color:var(--acc2);text-shadow:0 0 16px rgba(56,232,255,.45)}
+.stat span{font-size:15px;color:var(--mute);font-weight:500}
 .stat.fire b{color:#ff8a3d;text-shadow:0 0 16px rgba(255,138,61,.5)}
 .stat.fire b svg{width:.75em;height:.75em}
 .stat.fire.on{background:linear-gradient(160deg,#ff8a3d,#ff3d8b);border-color:transparent;box-shadow:0 0 24px rgba(255,80,120,.45)}.stat.fire.on b,.stat.fire.on span{color:#fff}
 .stat.fire.on b svg{animation:flick 1s ease-in-out infinite alternate}
 @keyframes flick{from{transform:scale(1) rotate(-6deg)}to{transform:scale(1.2) rotate(6deg)}}
-.lvl{grid-column:1/-1;padding:12px 18px;display:grid;gap:6px}
-.lvl .row{justify-content:space-between}
 .bar{height:12px;background:var(--track);border-radius:99px;overflow:hidden}
 .bar i{display:block;height:100%;background:var(--m,var(--acc));border-radius:99px;box-shadow:0 0 12px color-mix(in srgb,var(--m,var(--acc)) 70%,transparent)}
-.lvl .bar i{background:linear-gradient(90deg,var(--acc2),var(--acc))}
-nav{position:fixed;bottom:12px;inset-inline:12px;max-width:520px;margin-inline:auto;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;background:rgba(20,26,36,.88);backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:28px;padding:8px;z-index:10;box-shadow:0 12px 30px var(--sh)}
+nav{position:fixed;bottom:12px;inset-inline:12px;max-width:520px;margin-inline:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:rgba(20,26,36,.88);backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:28px;padding:8px;z-index:10;box-shadow:0 12px 30px var(--sh)}
 nav button[hidden]{display:none}
 nav button{border:0;background:transparent;display:grid;justify-items:center;gap:2px;padding:8px 4px;min-height:56px;font-size:13px;font-weight:700;color:var(--mute);border-radius:20px}
 nav button svg{width:24px;height:24px}
@@ -118,10 +115,6 @@ h2{font-size:23px;font-weight:800;margin:26px 0 12px;line-height:1.25}
 .flame svg{width:16px;height:16px}.rank .flame{font-size:18px}.rank .flame svg{width:20px;height:20px}
 .feed li{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
 .feed li:last-child{border:0}
-.prize{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;padding:12px 0;border-bottom:1px solid var(--line)}
-.prize:last-child{border:0}
-.prize strong{font-size:22px}.prize .pn{font-size:18px;align-self:center;font-weight:700;color:var(--gold)}
-.prize .bar{grid-column:1/-1;height:12px}
 .btn{border:0;border-radius:16px;padding:10px 20px;min-height:46px;font-weight:800;background:linear-gradient(135deg,var(--acc),#ff8a3d);color:#fff;box-shadow:0 0 16px rgba(255,79,216,.35)}
 .btn:active{transform:scale(.96)}
 .btn.ghost{background:var(--card);color:var(--ink);border:1px solid var(--line);box-shadow:none}
@@ -178,7 +171,7 @@ input.n{width:80px}
 @keyframes pop{0%{transform:scale(.3) rotate(-8deg);opacity:0}18%{transform:scale(1.35) rotate(3deg);opacity:1}30%{transform:scale(1)}80%{opacity:1}100%{transform:translateY(-80px) scale(1.05);opacity:0}}
 .empty{padding:24px;text-align:center;background:var(--card);border-radius:22px}
 .grid2{display:grid;gap:6px}
-@media(min-width:900px){.wrap{max-width:1080px}.grid2{grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:28px}.hero{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr)}}
+@media(min-width:900px){.wrap{max-width:1080px}.grid2{grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:28px}.hero{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 .confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:29}
 .flash{position:fixed;inset:0;pointer-events:none;z-index:28;background:radial-gradient(circle at 50% 42%,rgba(255,79,216,.45),rgba(56,232,255,.15) 40%,transparent 70%);animation:flash .7s ease-out forwards}
 @keyframes flash{from{opacity:1}to{opacity:0}}
@@ -201,10 +194,6 @@ input.n{width:80px}
 .norm{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:20px;background:linear-gradient(160deg,var(--card2),var(--card));border:1px solid var(--line);margin:14px 0 0;font-size:15px}
 .avs{display:flex;flex:none}.avs .av{width:30px;height:30px;font-size:15px;margin-inline-start:-8px;border:2px solid var(--card)}.avs .av:first-child{margin-inline-start:0}
 .av.off{filter:grayscale(1);opacity:.35;box-shadow:none}
-.duel{display:grid;gap:8px;padding:14px 16px;border-radius:22px;background:linear-gradient(160deg,var(--card2),var(--card));border:1px solid var(--line);margin:12px 0}
-.dt{display:grid;gap:6px;padding:10px 12px;border-radius:16px;background:rgba(255,255,255,.03);border:1px solid var(--line)}
-.dt b{color:var(--m)}.dt.me{border-color:var(--m);box-shadow:0 0 14px color-mix(in srgb,var(--m) 35%,transparent)}
-.vs{text-align:center;font-weight:800;color:var(--gold);letter-spacing:.1em;font-size:13px;margin:-4px 0}
 .emo{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:8px;margin-top:12px}
 .emo button{font-size:28px;height:54px;border-radius:16px;border:1px solid var(--line);background:var(--card);padding:0}
 .emo button[aria-pressed=true]{border-color:var(--acc);box-shadow:0 0 14px rgba(255,79,216,.5)}
@@ -227,7 +216,7 @@ input.n{width:80px}
 .rank.w b{font-size:24px}.bonusT{color:var(--gold);font-size:14px;font-weight:700}
 input.amt[type=number]{width:100%;font-size:34px;font-weight:800;text-align:center;direction:ltr;background:#0d121a;border:1px solid var(--line);border-radius:16px;padding:10px;margin-top:12px}
 @media(prefers-reduced-motion:reduce){.pop{animation:none;opacity:0}.stat.fire.on b svg{animation:none}}
-@media(max-width:420px){.hero{gap:10px}.stat{padding:12px}.stat b{font-size:28px}.task{grid-template-columns:48px minmax(0,1fr) auto;gap:10px;padding:10px}.task.my{grid-template-columns:62px minmax(0,1fr);gap:12px;padding:14px 12px}.task.my .ico{width:62px;height:62px;border-radius:20px}.task.my .ico svg{width:34px;height:34px}.task.my .tn{font-size:25px}.ico{width:48px;height:48px;border-radius:15px}.ico svg{width:28px;height:28px}.wrap{padding-inline:14px}}
+@media(max-width:420px){.hero{gap:10px}.stat{padding:12px}.stat b{font-size:44px}.task{grid-template-columns:48px minmax(0,1fr) auto;gap:10px;padding:10px}.task.my{grid-template-columns:62px minmax(0,1fr);gap:12px;padding:14px 12px}.task.my .ico{width:62px;height:62px;border-radius:20px}.task.my .ico svg{width:34px;height:34px}.task.my .tn{font-size:25px}.ico{width:48px;height:48px;border-radius:15px}.ico svg{width:28px;height:28px}.wrap{padding-inline:14px}}
 </style>
 </head>
 <body>
@@ -251,7 +240,6 @@ input.amt[type=number]{width:100%;font-size:34px;font-weight:800;text-align:cent
 <nav role="tablist" aria-label="מסכים">
   <i id="pill" aria-hidden="true"></i>
   <button role="tab" data-tab="today" aria-selected="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3 3 10.5V21h6v-6h6v6h6V10.5z"/></svg>היום</button>
-  <button role="tab" data-tab="board" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 20V11M12 20V5M18 20v-6"/></svg>טבלה</button>
   <button role="tab" data-tab="money" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 7.5h15a1.5 1.5 0 0 1 1.5 1.5v9a1.5 1.5 0 0 1-1.5 1.5H5.5A2 2 0 0 1 3.5 17.5V6.5A2 2 0 0 1 5.5 4.5H17v3"/><circle cx="16.5" cy="13.5" r="1.3" fill="currentColor" stroke="none"/></svg>כסף</button>
   <button role="tab" data-tab="settings" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg>הגדרות</button>
 </nav>
@@ -353,7 +341,7 @@ input.amt[type=number]{width:100%;font-size:34px;font-weight:800;text-align:cent
     </ol>
     <p>זהו. על כל מטלה מקבלים <strong>כסף</strong>. בשישי ובשבת אפשר למשוך אותו, או להשקיע אותו בבית במסך <strong>כסף</strong>.</p>
     <p>אי אפשר היום? לוחצים "לבקש ממישהו להחליף אותי". רוצים לעזור? לוחצים "עשיתי" ליד מטלה של מישהו אחר.</p>
-    <p>מקבלים גם נקודות, ואיתן זוכים בפרסים. התור שלך שווה +2 נקודות. שבוע שלם של רצף שווה נקודות פי 1.5. הרצף נשבר אחרי 48 שעות בלי מטלה.</p>
+    <p>🔥 הרצף סופר כמה ימים ברציפות עשית מטלות. הוא נשבר אחרי 48 שעות בלי מטלה.</p>
     <button class="btn" id="helpOk" type="button">הבנתי</button>
   </div>
 </div>
@@ -383,7 +371,6 @@ const H48=48*3600e3;
 const CHECK='<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>';
 const FIRE='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c1 4-3 5.5-3 9.5a3 3 0 0 0 6 0c0-1.3-.5-2.3-1-3 2.5 1 4.5 3.8 4.5 7A6.5 6.5 0 0 1 12 22a6.5 6.5 0 0 1-6.5-6.5C5.5 9.5 11 7.5 12 2z"/></svg>';
 const CAM='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>';
-const LEVELS=[[0,'מתחיל/ה'],[60,'עוזר/ת'],[150,'מסודר/ת'],[300,'אלוף/ת'],[500,'גיבור/ת הבית'],[800,'אגדה']];
 const FREQ=[[1,'כל יום'],[2,'כל יומיים'],[3,'כל 3 ימים'],[7,'פעם בשבוע']];
 
 let S={members:{},chores:{},done:{},config:{},profiles:{},thanks:{},swaps:{},pending:{}}, owner=false, parentOn=false;
@@ -408,9 +395,11 @@ function period(c,day=today()){
   return {start:addD(EPOCH,occ*f), end:addD(EPOCH,occ*f+f-1), occ};
 }
 /* who's turn: rotate each chore, and never give one person two chores on the same day while someone is free */
+/* how heavy a chore is, for sharing the turns fairly: its price. Until 2027 it was its points, and those days keep them so past turns don't change */
+const weight=(c,day)=>day<'2027-01-01'?c.pts|0:price(c);
 let tMemo={},tKey='';
 function turns(day){
-  const ms=members(), cs=chores(), k=JSON.stringify([ms.map(m=>[m.id,m.days,m.max,m.off]),cs.map(c=>[c.id,c.freq,c.o])]);
+  const ms=members(), cs=chores(), k=JSON.stringify([ms.map(m=>[m.id,m.days,m.max,m.off]),cs.map(c=>[c.id,c.freq,c.o,c.pts,price(c)])]);
   if(k!==tKey){tKey=k;tMemo={}}
   if(tMemo[day])return tMemo[day];
   const out={}, cnt={}, wd=pd(day).getDay();
@@ -418,17 +407,17 @@ function turns(day){
   if(!n)return tMemo[day]=out;
   const cap=m=>(m.max|0)>0?m.max|0:99;
   cs.filter(c=>period(c,day).start!==day).forEach(c=>{const id=turns(period(c,day).start)[c.id];out[c.id]=id;if(id)cnt[id]=(cnt[id]||0)+1});
-  /* fairness: whoever was given the fewest points of chores over the last 2 weeks goes first */
+  /* fairness: whoever was given the least work over the last 2 weeks goes first */
   const load={}, recent=diffD(today(),day)<=28;
-  if(recent)for(let k=1;k<=14;k++){const d2=addD(day,-k),t2=turns(d2);cs.forEach(c=>{if(period(c,d2).start===d2&&t2[c.id])load[t2[c.id]]=(load[t2[c.id]]||0)+(c.pts|0)})}
-  cs.filter(c=>period(c,day).start===day).sort((a,b)=>(b.pts|0)-(a.pts|0)).forEach(c=>{
+  if(recent)for(let k=1;k<=14;k++){const d2=addD(day,-k),t2=turns(d2);cs.forEach(c=>{if(period(c,d2).start===d2&&t2[c.id])load[t2[c.id]]=(load[t2[c.id]]||0)+weight(c,d2)})}
+  cs.filter(c=>period(c,day).start===day).sort((a,b)=>weight(b,day)-weight(a,day)).forEach(c=>{
     const st=((period(c,day).occ+(c.o|0))%n+n)%n, rot=el.map((_,j)=>el[(st+j)%n]);
     const free=rot.filter(m=>(cnt[m.id]||0)<cap(m));
     const pool=free.length?free:rot.filter(m=>cap(m)===99);
     let best=pool[0]||rot[0];
     const score=m=>(cnt[m.id]||0)*1000+(recent?(load[m.id]||0):0);
     pool.forEach(m=>{if(score(m)<score(best))best=m});
-    out[c.id]=best.id;cnt[best.id]=(cnt[best.id]||0)+1;load[best.id]=(load[best.id]||0)+(c.pts|0);
+    out[c.id]=best.id;cnt[best.id]=(cnt[best.id]||0)+1;load[best.id]=(load[best.id]||0)+weight(c,day);
   });
   return tMemo[day]=out;
 }
@@ -455,16 +444,12 @@ function streak(mid,now=Date.now()){
   if(g>H48){ if(g<=2*H48&&sh>0){saved=true} else return {days:0,left:0,shields:0,saved:false} }
   return {days:diffD(today(),ds(new Date(start)))+1,left:(saved?2*H48:H48)-g,shields:saved?sh-1:sh,saved};
 }
-/* champion of the month: most points last calendar month; gets 2 days off from turns, started when they choose */
-function monthTotals(mk){const t={};dones().forEach(d=>{if(String(d.d).slice(0,7)===mk)t[d.by]=(t[d.by]||0)+(d.p|0)});return t}
+/* champion of the month: most chores last calendar month; gets 2 days off from turns, started when they choose */
+function monthTotals(mk){const t={};dones().forEach(d=>{if(String(d.d).slice(0,7)===mk)t[d.by]=(t[d.by]||0)+1});return t}
 function prevMonth(){const d=pd(today());d.setDate(1);d.setMonth(d.getMonth()-1);return ds(d).slice(0,7)}
-function champion(mk=prevMonth()){const t=monthTotals(mk);let best='',bp=0;Object.entries(t).forEach(([id,p])=>{if(p>bp&&mem(id)){best=id;bp=p}});return best?{id:best,pts:bp,mk}:null}
+function champion(mk=prevMonth()){const t=monthTotals(mk);let best='',bp=0;Object.entries(t).forEach(([id,p])=>{if(p>bp&&mem(id)){best=id;bp=p}});return best?{id:best,n:bp,mk}:null}
 const offOn=(m,day)=>!!(m&&m.off&&m.off.from&&day>=m.off.from&&day<=addD(m.off.from,1));
-const mult=n=>n>=7?1.5:1;
-const month=()=>today().slice(0,7);
-/* prize rounds last two months, starting December 2026 (Dec–Jan, Feb–Mar, ...) */
-const roundOf=str=>{const[y,m]=String(str).split('-').map(Number);return Math.floor((y*12+m-1-(2026*12+11))/2)};
-const APP0='2026-12-20', HEAD=10, FAMB=15, CHALB=10, FAMGOAL=90;
+const APP0='2026-12-20', FAMGOAL=90;
 const wkStart=d=>addD(d,-pd(d).getDay());
 let memo={};
 const cached=(k,f)=>k in memo?memo[k]:(memo[k]=f());
@@ -474,45 +459,7 @@ function famWeek(ws){return cached('fw'+ws,()=>{
   const dn=Math.min(exp,dones().filter(x=>x.d>=ws&&x.d<=end).length);
   return {exp,done:dn,pct:exp?Math.round(dn/exp*100):0,ended:end<today()};
 })}
-const CHAL=[
- {t:'לעשות 5 מטלות השבוע',n:5,f:l=>l.length},
- {t:'לעזור פעמיים במטלה של מישהו אחר',n:2,f:l=>l.filter(d=>d.help).length},
- {t:'לעשות מטלה ב-3 ימים שונים',n:3,f:l=>new Set(l.map(d=>ds(new Date(d.at||0)))).size},
- {t:'לצבור 30 נקודות ממטלות השבוע',n:30,f:l=>l.reduce((s,d)=>s+(d.p|0),0)},
-];
-const chalOf=ws=>CHAL[(Math.floor(diffD(ws,EPOCH)/7)%CHAL.length+CHAL.length)%CHAL.length];
-function chalProg(mid,ws){const end=addD(ws,6),c=chalOf(ws),l=dones().filter(d=>d.by===mid&&d.d>=ws&&d.d<=end);return {c,v:Math.min(c.n,c.f(l)),ok:c.f(l)>=c.n}}
 const thanks=()=>Object.values(S.thanks||{});
-function bonuses(mid){return cached('b'+mid,()=>{
-  const out=[];
-  for(let ws=APP0;ws<=wkStart(today());ws=addD(ws,7)){
-    const fw=famWeek(ws);
-    if(fw.ended&&fw.exp&&fw.pct>=FAMGOAL)out.push({d:addD(ws,6),p:FAMB,why:'יעד משפחתי'});
-    const cp=chalProg(mid,ws);
-    if(cp.ok)out.push({d:fw.ended?addD(ws,6):today(),p:CHALB,why:'אתגר שבועי'});
-  }
-  thanks().forEach(t=>{if(t.to===mid)out.push({d:t.d,p:1,why:'תודה'})});
-  return out;
-})}
-/* weekly team duel: random teams per week (same for everyone), average points per member decides */
-const DUELB=10, TEAMS=[['צוות ברק','#38e8ff'],['צוות סערה','#ff4fd8']];
-function rng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
-function duel(ws){return cached('du'+ws,()=>{
-  const ids=members().map(m=>m.id), R=rng(diffD(ws,EPOCH)*7919+13);
-  for(let i=ids.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[ids[i],ids[j]]=[ids[j],ids[i]]}
-  const h=Math.ceil(ids.length/2), end=addD(ws,6);
-  const teams=[ids.slice(0,h),ids.slice(h)].map((t,i)=>{const pts=dones().filter(d=>t.includes(d.by)&&d.d>=ws&&d.d<=end).reduce((s,d)=>s+(d.p|0),0);return {ids:t,name:TEAMS[i][0],col:TEAMS[i][1],pts,avg:t.length?Math.round(pts/t.length*10)/10:0}});
-  const ended=end<today(), win=ended&&teams[1].ids.length&&teams[0].avg!==teams[1].avg?(teams[0].avg>teams[1].avg?0:1):-1;
-  return {teams,ended,win};
-})}
-function duelCard(ws){const du=duel(ws);if(!du.teams[1].ids.length)return '';const mx=Math.max(1,du.teams[0].avg,du.teams[1].avg),mine=du.teams.findIndex(t=>t.ids.includes(me));
-  return `<div class="duel"><span class="gk">דו־קרב השבוע · למנצחים +${DUELB}</span>${du.teams.map((t,i)=>`<div class="dt${i===mine?' me':''}" style="--m:${t.col}"><div class="row" style="justify-content:space-between"><b>${t.name}${i===mine?' (את/ה)':''}</b><span>${t.avg} נק׳ לאדם</span></div><div class="avs">${t.ids.map(id=>`<span class="av" style="--m:${color(id)}">${esc(ini(id))}</span>`).join('')}</div><div class="bar"><i style="width:${Math.round(t.avg/mx*100)}%"></i></div></div>`).join('<div class="vs">VS</div>')}<span class="small">נספר הממוצע לאדם, כך שגם קבוצה קטנה יכולה לנצח.</span></div>`}
-function monthPts(mid){const r=roundOf(today());return dones().filter(d=>d.by===mid&&roundOf(d.d)===r).reduce((s,d)=>s+(d.p|0),0)+bonuses(mid).filter(b=>roundOf(b.d)===r).reduce((s,b)=>s+b.p,0)}
-function totalPts(mid){return dones().filter(d=>d.by===mid).reduce((s,d)=>s+(d.p|0),0)+bonuses(mid).reduce((s,b)=>s+b.p,0)}
-function level(t){let l=0;LEVELS.forEach((x,i)=>{if(t>=x[0])l=i});return {i:l+1,name:LEVELS[l][1],next:LEVELS[l+1]?.[0]}}
-function ranking(){return members().map(m=>({...m,mp:monthPts(m.id)})).sort((a,b)=>b.mp-a.mp)}
-function prizes(){const l=S.config.prizes?.list;return Array.isArray(l)?l:[]}
-
 /* ---------- money ----------
    All amounts are whole agorot. The money week runs Friday to Thursday, so its result is ready on Friday,
    and on Friday and Saturday everyone chooses: take it, take part of it, or invest it in the house.
@@ -616,7 +563,7 @@ function celebrate(){
 function note(t){const n=$('#note');n.hidden=!t;n.textContent=t||'';if(t&&!/מעביר/.test(t))hideSplash()}
 
 /* ---------- rendering ---------- */
-const ADD_IDS=['newM','newC','newCF','newCP','newP','newPP'];
+const ADD_IDS=['newM','newC','newCF','newCP'];
 const splashT0=Date.now();let splashGone=false;
 function hideSplash(){if(splashGone)return;splashGone=true;setTimeout(()=>{const s=$('#splash');s.classList.add('out');setTimeout(()=>s.remove(),600)},Math.max(0,900-(Date.now()-splashT0)))}
 let heroHTML='';
@@ -632,7 +579,7 @@ function render(){
   syncOwner();
   if(tab==='settings'&&!owner)tab='today';
   document.querySelectorAll('nav button').forEach(b=>{b.setAttribute('aria-selected',String(b.dataset.tab===tab));if(b.dataset.tab==='settings')b.hidden=!owner});
-  $('nav').style.gridTemplateColumns=owner?'':'repeat(3,1fr)';
+  $('nav').style.gridTemplateColumns=owner?'':'repeat(2,1fr)';
   const m=mem(me);
   $('#meName').textContent=m?m.name:'מי את/ה?';
   $('#meAv').textContent=m?ini(me):'?';
@@ -641,19 +588,17 @@ function render(){
   const cs0=chores(), dn0=cs0.filter(c=>S.done[doneKey(c,period(c))]).length, fp=cs0.length?dn0/cs0.length:0, C=2*Math.PI*84;
   let h=`<div class="ring"><div class="wrapR"><svg viewBox="0 0 200 200"><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#38e8ff"/><stop offset="1" stop-color="#ff4fd8"/></linearGradient></defs><circle cx="100" cy="100" r="84" fill="none" stroke="var(--track)" stroke-width="18"/><circle cx="100" cy="100" r="84" fill="none" stroke="url(#rg)" stroke-width="18" stroke-linecap="round" stroke-dasharray="${(fp*C).toFixed(1)} ${C.toFixed(1)}" opacity="${fp?1:0}"/></svg><div class="in"><span class="big">${dn0}/${cs0.length}</span><span class="lab">היעד היומי</span></div></div><p>${fp===1?'הבית מסודר להיום!':'מטלות של כל הבית'}</p></div>`;
   if(m){
-    const st=streak(me), r=ranking().findIndex(x=>x.id===me)+1, t=totalPts(me), lv=level(t), lo=LEVELS[lv.i-1][0];
-    h+=`<div class="stat"><b>${monthPts(me)}</b><span>${(()=>{const mp=monthPts(me);if(!mp)return 'הנקודות שלי · עשה/י מטלה כדי להתחיל';const rk=ranking(),pos=rk.filter(x=>x.mp>mp).length+1;return 'הנקודות שלי · מקום '+pos+' בטבלה'+(rk.filter(x=>x.mp===mp).length>1?' (בתיקו)':'')})()}</span></div>
-      <div class="stat fire${st.days>=7?' on':''}"><b>${FIRE}${st.days}${st.shields?`<em class="shield" title="מגני רצף">🛡️${st.shields>1?'×'+st.shields:''}</em>`:''}</b><span>${st.days>=7?'רצף! הנקודות פי 1.5':st.days?'ימי רצף · עוד '+(7-st.days)+' לבונוס':'ימי רצף'}</span></div>
-      <div class="lvl"><div class="row"><span>רמה ${lv.i} · ${esc(lv.name)}</span><span class="small">${lv.next?'עוד '+(lv.next-t)+' נק׳ לרמה הבאה':'הרמה הכי גבוהה!'}</span></div><div class="bar"><i style="width:${lv.next?Math.round((t-lo)/(lv.next-lo)*100):100}%"></i></div></div>`;
-  }else h+=`<div class="stat"><b>–</b><span>הנקודות שלי</span></div><div class="stat fire"><b>${FIRE}0</b><span>ימי רצף</span></div>`;
-  /* on the today screen the chores come first, and the ring and stats follow them; the table screen starts with who leads */
+    const st=streak(me);
+    h+=`<div class="stat fire${st.days>=7?' on':''}"><b>${FIRE}${st.days}${st.shields?`<em class="shield" title="מגני רצף">🛡️${st.shields>1?'×'+st.shields:''}</em>`:''}</b><span>${st.days===1?'יום אחד ברצף':'ימים ברצף'}</span></div>`;
+  }else h+=`<div class="stat fire"><b>${FIRE}0</b><span>ימים ברצף</span></div>`;
+  /* on the today screen the chores come first, and the ring and the streak follow them */
   heroHTML=h; $('#hero').innerHTML=tab==='settings'?h:''; $('#hero').hidden=tab!=='settings';
   const main=$('#main');
   if(!live&&!members().length&&!chores().length){main.innerHTML='<p class="small">טוען את מטלות הבית…</p>';return}
   hideSplash();
   const keep={};ADD_IDS.forEach(id=>{const el=document.getElementById(id);if(el)keep[id]=el.value});
   const fid=a&&ADD_IDS.includes(a.id)?a.id:'';
-  main.innerHTML=tab==='board'?boardView():tab==='money'?moneyView():tab==='settings'?settingsView():todayView();
+  main.innerHTML=tab==='money'?moneyView():tab==='settings'?settingsView():todayView();
   Object.entries(keep).forEach(([id,v])=>{const el=document.getElementById(id);if(el)el.value=v});
   if(fid)document.getElementById(fid)?.focus();
 }
@@ -688,7 +633,7 @@ function taskRow(c){
   const ic=icon(c);
   /* a finished chore is one slim line, so what is still to do stands out */
   if(d)return `<li class="dn"><span class="ck" aria-hidden="true">${CHECK}</span>
-    <div><span class="nm">${esc(c.name)}</span> <span class="by">${d.by===me?'עשית':esc(mem(d.by)?.name||'מישהו')}${d.by!==turn&&turn?' (עזרה!)':''} · ${d.m?sNis(d.m):`<bdi dir="ltr">+${d.p|0}</bdi>`}</span></div>
+    <div><span class="nm">${esc(c.name)}</span> <span class="by">${d.by===me?'עשית':esc(mem(d.by)?.name||'מישהו')}${d.by!==turn&&turn?' (עזרה!)':''}${d.m?' · '+sNis(d.m):''}</span></div>
     <div class="row">${extra(c,d,turn)}${d.by===me?`<button class="lnk" data-done="${esc(c.id)}" aria-label="ביטול הסימון של ${esc(c.name)}">ביטול</button>`:''}</div></li>`;
   const my=!!me&&turn===me, wait=pq&&!pq.no, sw=(S.swaps||{})[doneKey(c,p)];
   /* the button always says in words what a tap does */
@@ -718,8 +663,8 @@ function todayView(){
   if(ch&&ch.id===me){
     const used=cm?.off?.m===ch.mk;
     champ=used?(offOn(cm,today())?`<div class="champ"><b>חופש של אלוף/ת החודש</b><span>היום ומחר אין לך תורות. תהנה/י!</span></div>`:'')
-      :`<div class="champ"><b>את/ה אלוף/ת החודש!</b><span>צברת ${ch.pts} נקודות בחודש שעבר, ומגיעים לך יומיים בלי תורות.</span><button class="btn" data-off="1">להתחיל את היומיים היום</button></div>`;
-  }else if(ch&&mem(ch.id))champ=`<p class="small">אלוף/ת החודש שעבר: <b>${esc(mem(ch.id).name)}</b> עם ${ch.pts} נקודות.</p>`;
+      :`<div class="champ"><b>את/ה אלוף/ת החודש!</b><span>עשית הכי הרבה מטלות בחודש שעבר (${ch.n}), ומגיעים לך יומיים בלי תורות.</span><button class="btn" data-off="1">להתחיל את היומיים היום</button></div>`;
+  }else if(ch&&mem(ch.id))champ=`<p class="small">אלוף/ת החודש שעבר: <b>${esc(mem(ch.id).name)}</b>, עם ${ch.n===1?'מטלה אחת':ch.n+' מטלות'}.</p>`;
   /* one clear sentence: what this person has to do now, and how to mark it */
   const waits=c=>{const q=S.pending?.[doneKey(c,period(c))];return !!q&&!q.no};
   const todo=mine.filter(c=>!waits(c)), sent=mine.length-todo.length, allMine=cs.filter(c=>me&&turnOf(c)===me);
@@ -740,14 +685,14 @@ function todayView(){
   let seen='';try{seen=localStorage.getItem('chores.fresh')||''}catch(e){}
   if(me&&pd(today()).getDay()<=1&&seen!==ws&&ws>APP0){
     const lw=addD(ws,-7), lf=famWeek(lw), lend=addD(lw,6);
-    const pts={};dones().filter(d=>d.d>=lw&&d.d<=lend).forEach(d=>{pts[d.by]=(pts[d.by]||0)+(d.p|0)});
-    const top=Object.entries(pts).sort((a,b)=>b[1]-a[1])[0];
-    fresh=`<div class="fresh"><span class="gk">שבוע חדש, התחלה חדשה!</span><b>בשבוע שעבר הבית עשה ${lf.pct}% מהמטלות${lf.pct>=FAMGOAL?' ועמד ביעד 🎉':''}</b><span>${top&&mem(top[0])?'הכי הרבה נקודות: '+esc(mem(top[0]).name)+' ('+top[1]+'). ':''}את/ה צברת ${pts[me]||0}. האתגר החדש: ${esc(chalOf(ws).t)}.</span><button class="btn" data-fresh="${ws}">יאללה, מתחילים</button></div>`;
+    const cnt={};dones().filter(d=>d.d>=lw&&d.d<=lend).forEach(d=>{cnt[d.by]=(cnt[d.by]||0)+1});
+    const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0];
+    fresh=`<div class="fresh"><span class="gk">שבוע חדש, התחלה חדשה!</span><b>בשבוע שעבר הבית עשה ${lf.pct}% מהמטלות${lf.pct>=FAMGOAL?' ועמד ביעד 🎉':''}</b><span>${top&&mem(top[0])?'הכי הרבה מטלות: '+esc(mem(top[0]).name)+' ('+top[1]+'). ':''}את/ה עשית ${cnt[me]||0}.</span><button class="btn" data-fresh="${ws}">יאללה, מתחילים</button></div>`;
   }
   const doers=new Set(dones().filter(d=>d.at&&ds(new Date(d.at))===today()).map(d=>d.by).filter(id=>mem(id)));
   const msAll=members(), norm=msAll.length?`<div class="norm"><div class="avs">${msAll.map(m=>`<span class="av${doers.has(m.id)?'':' off'}" style="--m:${esc(m.color)}" title="${esc(m.name)}">${esc(ini(m.id))}</span>`).join('')}</div><span><b>${doers.size} מתוך ${msAll.length}</b> בני הבית כבר עשו מטלה היום${me&&!doers.has(me)&&doers.size?'. מצטרף/ת?':doers.size===msAll.length?'. כולם!':''}</span></div>`:'';
   const apq=owner&&S.config.admin?.h?pendings().filter(q=>!q.no&&!S.done[q.id]):[];
-  const appr=apq.length?`<h2>תמונות לאישור (${apq.length})</h2><div class="appr">${apq.map(q=>`<div class="apc"><div class="row" style="gap:8px"><span class="av" style="--m:${color(q.by)};width:30px;height:30px;font-size:16px">${esc(ini(q.by))}</span><b>${esc(mem(q.by)?.name||'מישהו')}</b><span>${esc(S.chores[q.c]?.name||'מטלה')}</span><span class="small">· ${new Date(q.at||0).toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'})}</span></div>${q.img?`<img src="${esc(q.img)}" alt="התמונה שנשלחה">`:''}<div class="row"><button class="btn" data-pok="${esc(q.id)}">אישור (${q.rec?.m?sNis(q.rec.m):'+'+(q.rec?.p|0)})</button><button class="btn ghost" data-pno="${esc(q.id)}">לא מאושר</button></div></div>`).join('')}</div>`:'';
+  const appr=apq.length?`<h2>תמונות לאישור (${apq.length})</h2><div class="appr">${apq.map(q=>`<div class="apc"><div class="row" style="gap:8px"><span class="av" style="--m:${color(q.by)};width:30px;height:30px;font-size:16px">${esc(ini(q.by))}</span><b>${esc(mem(q.by)?.name||'מישהו')}</b><span>${esc(S.chores[q.c]?.name||'מטלה')}</span><span class="small">· ${new Date(q.at||0).toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'})}</span></div>${q.img?`<img src="${esc(q.img)}" alt="התמונה שנשלחה">`:''}<div class="row"><button class="btn" data-pok="${esc(q.id)}">אישור${q.rec?.m?` (${sNis(q.rec.m)})`:''}</button><button class="btn ghost" data-pno="${esc(q.id)}">לא מאושר</button></div></div>`).join('')}</div>`:'';
   const bell=me&&pushState()==='ask'?`<div class="champ"><b>🔔 רוצים התראות?</b><span>תזכורת ב-17:00 על התור שלך, ועדכון כשמישהו מסיים מטלה.</span><button class="btn" data-bell="1">הפעלת התראות</button></div>`:me&&pushState()==='ios'?`<p class="small">🔔 כדי לקבל התראות באייפון, מוסיפים את האפליקציה למסך הבית (שיתוף ← הוספה למסך הבית) ופותחים אותה משם.</p>`:'';
   return `<div class="grid2"><section>${appr}${asks}${head}${cm?moneyLine():''}
     ${mine.length?`<ul class="list">${[...todo,...mine.filter(waits)].map(taskRow).join('')}</ul>`:''}
@@ -755,21 +700,9 @@ function todayView(){
     ${doneCs.length?`<h3 class="dnH">כבר בוצעו (${doneCs.length})</h3><ul class="list dnL">${doneCs.map(taskRow).join('')}</ul>`:''}
     <button class="btn ghost" data-help="1" style="width:100%;margin-top:14px">❓ איך זה עובד?</button>
     ${warn}<div class="hero">${heroHTML}</div>${bell}${champ}${fresh}${norm}</section>
-    <aside><h2>מה קרה לאחרונה</h2><div class="board"><ul class="list feed">${feed.length?feed.map(d=>`<li><span class="av" style="--m:${color(d.by)};width:30px;height:30px;font-size:16px">${esc(ini(d.by))}</span><span><b>${esc(mem(d.by)?.name||'מישהו')}</b> ${esc(S.chores[d.c]?.name||'מטלה')} <span class="small">· ${d.m?sNis(d.m):'+'+(d.p|0)} · ${esc(new Date(d.at||0).toLocaleString('he-IL',{weekday:'short',hour:'2-digit',minute:'2-digit'}))}</span></span></li>`).join(''):'<li class="small">עוד לא בוצעו מטלות. מי יהיה הראשון?</li>'}</ul></div></aside></div>`;
+    <aside><h2>מה קרה לאחרונה</h2><div class="board"><ul class="list feed">${feed.length?feed.map(d=>`<li><span class="av" style="--m:${color(d.by)};width:30px;height:30px;font-size:16px">${esc(ini(d.by))}</span><span><b>${esc(mem(d.by)?.name||'מישהו')}</b> ${esc(S.chores[d.c]?.name||'מטלה')} <span class="small">· ${d.m?sNis(d.m)+' · ':''}${esc(new Date(d.at||0).toLocaleString('he-IL',{weekday:'short',hour:'2-digit',minute:'2-digit'}))}</span></span></li>`).join(''):'<li class="small">עוד לא בוצעו מטלות. מי יהיה הראשון?</li>'}</ul></div></aside></div>`;
 }
 
-/* the table screen: who leads, the prizes on the way. Nothing else, on purpose */
-function boardView(){
-  const r=ranking(), max=Math.max(1,...r.map(x=>x.mp));
-  const mine=me?monthPts(me):0, pr=[...prizes()].sort((a,b)=>(a.pts|0)-(b.pts|0));
-  const table=`<div class="board">${r.map((m,i)=>{const st=streak(m.id);return `<div class="rank${m.id===me?' me':''}" style="--m:${esc(m.color)}"${m.id===me?' aria-current="true"':''}>
-      <span class="n">${i+1}</span><span class="av">${esc(ini(m.id))}</span>
-      <div><div class="row" style="gap:8px"><strong>${esc(m.name)}</strong>${m.id===me?'<span class="meTag">זה אני</span>':''}${st.days?`<span class="flame" title="ימי רצף">${FIRE}${st.days}</span>`:''}</div>
-      <div class="bar"><i style="width:${Math.round(m.mp/max*100)}%"></i></div></div>
-      <b>${m.mp}</b></div>`}).join('')||'<p class="small">אין עדיין בני בית.</p>'}</div>`;
-  const list=pr.length?`<h2>פרסים בדרך</h2><div class="board">${pr.map(p=>{const need=p.pts|0,pc=need?Math.min(100,Math.round(mine/need*100)):0;return `<div class="prize"><strong>${esc(p.name||'פרס בלי שם')}</strong><span class="pn">${!me?need+' נק׳':mine>=need?'הגעת! 🎉':'עוד '+(need-mine)+' נק׳'}</span>${me?`<div class="bar" style="--m:${color(me)}"><i style="width:${pc}%"></i></div>`:''}</div>`}).join('')}</div>`:'';
-  return `<div class="grid2"><section><h2>מי מוביל?</h2>${table}</section><aside>${list}</aside></div>`;
-}
 function moneyLine(){const w=wallet(me),wk=earnedWk(wkF(today()))[me]||0;
   return `<button class="payTop" data-tab="money">💰 ${payOpen()&&w>0?`יש לך ${nis(w)}. למשוך או להשקיע?`:`בארנק שלך ${nis(w)} · השבוע הרווחת ${nis(wk)}`}</button>`}
 /* a thin line, only for someone who chose something to save for */
@@ -812,25 +745,23 @@ function moneyView(){
   return `<div class="grid2"><section>${pay}${mine}</section><aside>${wk}${rules}${hist}${addGoal}</aside></div>`;
 }
 function settingsView(){
-  const ms=members(), cs=chores(), pr=prizes();
+  const ms=members(), cs=chores();
   const fopt=v=>FREQ.map(([n,l])=>`<option value="${n}"${n===(v|0)?' selected':''}>${l}</option>`).join('');
   return `<h2>בני הבית</h2><div class="set">${ms.map(m=>`<div class="row">
       <input type="color" value="${esc(m.color||'#999999')}" data-mf="color" data-id="${esc(m.id)}" aria-label="צבע">
       <input type="text" class="w" value="${esc(m.name)}" data-mf="name" data-id="${esc(m.id)}" aria-label="שם">
       <button class="btn ghost" data-delm="${esc(m.id)}">${delArm==='m'+m.id?'בטוח? להסיר':'הסרה'}</button>
       <div class="days" role="group" aria-label="ימים שבהם ${esc(m.name)} מקבל/ת תור">${['א','ב','ג','ד','ה','ו','ש'].map((l,i)=>`<label><input type="checkbox" data-md="${i}" data-id="${esc(m.id)}" ${!Array.isArray(m.days)||!m.days.length||m.days.includes(i)?'checked':''}><span>${l}</span></label>`).join('')}</div>
-      <select data-mboost data-id="${esc(m.id)}" aria-label="מכפיל נקודות">${[1,1.5,2,3].map(v=>`<option value="${v}"${(+m.boost||1)===v?' selected':''}>${v===1?'נקודות רגילות':'מכפיל נקודות ×'+v}</option>`).join('')}</select>
       <select data-mntf data-id="${esc(m.id)}" aria-label="התראות">${[['all','התראות כל יום'],['weekend','התראות רק בסופ״ש'],['off','בלי התראות']].map(([v,l])=>`<option value="${v}"${(m.ntf||'all')===v?' selected':''}>${l}</option>`).join('')}</select>
       <select data-mmax data-id="${esc(m.id)}" aria-label="מקסימום מטלות ביום">${[[0,'בלי הגבלה ביום'],[1,'עד מטלה 1 ביום'],[2,'עד 2 מטלות ביום']].map(([v,l])=>`<option value="${v}"${(m.max|0)===v?' selected':''}>${l}</option>`).join('')}</select></div>`).join('')}
-    </div><p class="small">הימים המסומנים הם הימים שבהם מקבלים תור. אפשר עדיין לעשות מטלות ולקבל נקודות בכל יום.</p><div class="set">
+    </div><p class="small">הימים המסומנים הם הימים שבהם מקבלים תור. אפשר עדיין לעשות מטלות ולקבל כסף בכל יום.</p><div class="set">
     <div class="row"><input type="text" class="w" id="newM" placeholder="שם חדש"><button class="btn" id="addM">הוספה</button></div></div>
-    <h2>מטלות</h2><p class="small">התורות מתחלקים אוטומטית: מי שקיבל הכי מעט נקודות של מטלות בשבועיים האחרונים מקבל את המטלה הבאה, לפי הימים וההגבלה של כל אחד.</p>
-    <div class="set"><div class="row"><input type="text" class="w" id="newC" placeholder="מטלה חדשה"><select id="newCF">${fopt(1)}</select><input type="number" class="n" id="newCP" value="5" min="1" max="50" aria-label="נקודות"><button class="btn" id="addC">הוספה</button></div></div>
+    <h2>מטלות</h2><p class="small">התורות מתחלקים אוטומטית: מי שקיבל הכי מעט עבודה בשבועיים האחרונים מקבל את המטלה הבאה, לפי הימים וההגבלה של כל אחד.</p>
+    <div class="set"><div class="row"><input type="text" class="w" id="newC" placeholder="מטלה חדשה"><select id="newCF">${fopt(1)}</select><label class="row" style="gap:4px"><input type="number" class="n" id="newCP" placeholder="4" min="0" max="100" step="0.5" aria-label="כסף">₪</label><button class="btn" id="addC">הוספה</button></div></div>
     <h3 style="margin:16px 0 8px">המטלות שלי (${cs.length})</h3>
     <div class="set">${cs.length?'':'<p class="small">עוד אין מטלות. מוסיפים למעלה.</p>'}${cs.map(c=>`<div class="row">
       <input type="text" class="w" value="${esc(c.name)}" data-cf="name" data-id="${esc(c.id)}" aria-label="שם המטלה">
       <select data-cf="freq" data-id="${esc(c.id)}" aria-label="תדירות">${fopt(c.freq)}</select>
-      <label class="row" style="gap:4px"><input type="number" class="n" min="1" max="50" value="${c.pts|0}" data-cf="pts" data-id="${esc(c.id)}" aria-label="נקודות">נק׳</label>
       <label class="row" style="gap:4px"><input type="number" class="n" min="0" max="100" step="0.5" value="${price(c)}" data-cf="nis" data-id="${esc(c.id)}" aria-label="כסף">₪</label>
       <label class="row" style="gap:4px"><input type="checkbox" ${c.photo?'checked':''} data-cf="photo" data-id="${esc(c.id)}" style="width:22px;height:22px">צריך צילום</label>
       <input type="text" class="w" value="${esc(c.hint||'')}" placeholder="הערה, למשל: בערב" data-cf="hint" data-id="${esc(c.id)}" aria-label="הערה">
@@ -839,36 +770,27 @@ function settingsView(){
     <h2>כסף</h2><div class="set"><div class="row"><label class="row" style="gap:8px">בונוס למקום הראשון בשבוע<input type="number" class="n" min="0" max="200" value="${mCfg().bonus}" data-mc="bonus">₪</label></div>
     <div class="row"><label class="row" style="gap:8px">כמה אפשר להשקיע בבית, לכל אחד<input type="number" class="n" min="0" max="1000" value="${mCfg().cap}" data-mc="cap">₪</label></div></div>
     <p class="small">המחיר של כל מטלה נקבע ליד המטלה, למעלה. שינוי מחיר משפיע רק על מטלות שיבוצעו מעכשיו.</p>
-    <h2>פרסים (כל חודשיים)</h2><div class="set"><div class="row"><input type="text" class="w" id="newP" placeholder="פרס חדש"><input type="number" class="n" id="newPP" value="100" min="1" aria-label="נקודות"><button class="btn" id="addP">הוספה</button></div></div>
-    <h3 style="margin:16px 0 8px">הפרסים שלי (${pr.length})</h3>
-    <div class="set">${pr.length?'':'<p class="small">עוד אין פרסים. מוסיפים למעלה.</p>'}${pr.map((p,i)=>`<div class="row">
-      <input type="text" class="w" value="${esc(p.name)}" data-pf="name" data-i="${i}" aria-label="פרס">
-      <label class="row" style="gap:4px"><input type="number" class="n" min="1" value="${p.pts|0}" data-pf="pts" data-i="${i}" aria-label="נקודות">נק׳</label>
-      <button class="btn ghost" data-delp="${i}">מחיקה</button></div>`).join('')}</div>
     <h2>הזמנת בני הבית</h2><div class="set">${fam&&cloud?`<p class="small">שולחים לכל אחד את הקישור. אחרי שפותחים אותו, מוסיפים את האפליקציה למסך הבית (באייפון: שיתוף ← הוספה למסך הבית). ${HOME?'':`קוד הבית: <b dir="ltr">${esc(fam)}</b>`}</p><div class="row"><button class="btn" data-share="1">שליחת קישור הצטרפות</button>${HOME?'':'<button class="btn ghost" data-copycode="1">📋 העתקת הקוד</button>'}</div>`:'<p class="small">הקישור יופיע כאן אחרי חיבור לשמירה המשותפת.</p>'}</div>
     <h2>קוד הורה</h2><div class="set"><p class="small">${S.config.admin?.h?'ההגדרות ואישור התמונות פתוחים רק במצב הורה. נכנסים ויוצאים דרך הכפתור עם השם למעלה.':'עדיין אין קוד הורה, אז כל אחד יכול לשנות הגדרות. קבעו קוד דרך הכפתור עם השם למעלה ← מצב הורה.'}</p>${S.config.admin?.h?'<div class="row"><button class="btn ghost" data-resetpin="1">שינוי קוד הורה</button></div>':''}</div>
     <p class="small">${cloud?'השינויים נשמרים לכל בני הבית.':'מצב מקומי: השינויים נשמרים רק בטלפון הזה.'}</p>`;
 }
 
 /* ---------- actions ---------- */
-function pop(p,txt,m){const d=document.createElement('div');d.className='pop';d.innerHTML=(m?sNis(m):p?'<bdi dir="ltr">+'+(p|0)+'</bdi>':'')+'<small>'+esc(txt)+'</small>';document.body.append(d);setTimeout(()=>d.remove(),1900)}
+function pop(m,txt){const d=document.createElement('div');d.className='pop';d.innerHTML=(m?sNis(m):'')+'<small>'+esc(txt)+'</small>';document.body.append(d);setTimeout(()=>d.remove(),1900)}
 function makeRec(c,h=''){
   const p=period(c), turn=turnOf(c), st=streak(me);
-  const boost=+(mem(me)?.boost)||1, x=mult(st.days)*boost, pts=Math.round(((c.pts|0)+(turn===me?2:0))*x);
-  return {key:doneKey(c,p),turn,st,boost,rec:{d:p.start,c:c.id,by:me,at:Date.now(),p:pts,m:Math.round(price(c)*100),w:wkF(today()),photo:!!c.photo,h,help:!!turn&&turn!==me,s:st.days}};
+  return {key:doneKey(c,p),turn,rec:{d:p.start,c:c.id,by:me,at:Date.now(),m:Math.round(price(c)*100),w:wkF(today()),photo:!!c.photo,h,help:!!turn&&turn!==me,s:st.days}};
 }
 function record(c,h=''){
-  const {key,turn,st,boost,rec}=makeRec(c,h), pts=rec.p;
+  const {key,turn,rec}=makeRec(c,h);
   const iv=invested(me).v, ivAdd=iv&&(workWk(rec.w)[me]||0)<WORKN?grow(iv,WORKP,mCfg().cap):0;
-  const before=badges(me).length, lvBefore=level(totalPts(me)).i;
+  const before=badges(me).length;
   api.set('done',key,rec);
   const msgs=[];
-  if(mult(st.days)>1)msgs.push('רצף ×1.5!');if(boost>1)msgs.push('מכפיל ×'+boost);
-  if(turn===me)msgs.push('בונוס תור +2');else if(turn)msgs.push('עזרה ל'+(mem(turn)?.name||''));
+  if(turn&&turn!==me)msgs.push('עזרה ל'+(mem(turn)?.name||''));
   setTimeout(()=>{
     const nb=badges(me);if(nb.length>before)msgs.push('תג חדש: '+nb[nb.length-1].n);
-    if(level(totalPts(me)).i>lvBefore)msgs.push('עלית רמה!');
-    msgs.unshift('+'+pts+' נק׳');if(ivAdd)msgs.unshift('ועוד '+nis(ivAdd)+' לכסף שלך בבית');pop(pts,msgs.join(' · '),rec.m);
+    if(ivAdd)msgs.unshift('ועוד '+nis(ivAdd)+' לכסף שלך בבית');pop(rec.m,msgs.join(' · ')||'כל הכבוד!');
   },60);
   celebrate();
 }
@@ -917,7 +839,7 @@ function tapDone(id){
   if(d){
     if(d.by===me){
       if(d.m&&wallet(me)<d.m){note('אי אפשר לבטל: הכסף על המטלה הזאת כבר נמשך או הושקע.');scrollTo({top:0});return}
-      askThen(`לבטל את "${c.name}"? ${d.m?'ה-'+nis(d.m)+' והנקודות':'הנקודות'} שקיבלת עליה יירדו.`,()=>api.del('done',key))}
+      askThen(`לבטל את "${c.name}"?${d.m?' ה-'+nis(d.m)+' שקיבלת עליה יירדו.':''}`,()=>api.del('done',key))}
     else note(`${mem(d.by)?.name||'מישהו'} כבר סימן/ה את המטלה הזאת.`);
     return;
   }
@@ -1061,9 +983,9 @@ document.addEventListener('click',e=>{
   if(t.dataset.share){const url=joinLink();if(navigator.share)navigator.share({title:'מטלות הבית',text:'הצטרפות לאפליקציית מטלות הבית שלנו',url}).catch(()=>{});else navigator.clipboard?.writeText(url).then(()=>pop(0,'הקישור הועתק'),()=>prompt('העתיקו את הקישור:',url));return}
   if(t.dataset.resetpin&&owner){askThen('למחוק את קוד ההורה הנוכחי ולבחור חדש?',()=>{api.del('config','admin');setTimeout(()=>$('#parentBtn').click(),100)},'כן, לבחור חדש');return}
   if(t.dataset.done){tapDone(t.dataset.done);return}
-  if(t.dataset.pok&&owner){const k=t.dataset.pok,q=S.pending[k];if(!q)return;if(!S.done[k]&&q.rec)api.set('done',k,{...q.rec,at:Date.now()});api.del('pending',k);pop(q.rec?.p|0,'אושר ל'+(mem(q.by)?.name||''),q.rec?.m);return}
+  if(t.dataset.pok&&owner){const k=t.dataset.pok,q=S.pending[k];if(!q)return;if(!S.done[k]&&q.rec)api.set('done',k,{...q.rec,at:Date.now()});api.del('pending',k);pop(q.rec?.m,'אושר ל'+(mem(q.by)?.name||''));return}
   if(t.dataset.pno&&owner){const k=t.dataset.pno,q=S.pending[k];if(!q)return;const why=(prompt('מה חסר? (לא חובה)')||'').trim().slice(0,80);api.set('pending',k,{c:q.c,by:q.by,at:q.at,no:true,why,rec:{h:q.rec?.h||''}});return}
-  if(t.dataset.thx){const k=t.dataset.thx,d=S.done[k];if(!d||!me||d.by===me)return;api.set('thanks',k+'~'+me,{k,to:d.by,from:me,d:today(),at:Date.now()});pop(1,'תודה נשלחה ל'+(mem(d.by)?.name||''));return}
+  if(t.dataset.thx){const k=t.dataset.thx,d=S.done[k];if(!d||!me||d.by===me)return;api.set('thanks',k+'~'+me,{k,to:d.by,from:me,d:today(),at:Date.now()});pop(0,'תודה נשלחה ל'+(mem(d.by)?.name||''));return}
   if(t.dataset.swap){openSwap(t.dataset.swap);return}
   if(t.dataset.swapto){const c={id:swapC,...S.chores[swapC]};if(!S.chores[swapC])return;const p=period(c);api.set('swaps',doneKey(c,p),{k:doneKey(c,p),c:c.id,d:p.start,from:me,to:t.dataset.swapto,st:'p',at:Date.now()});$('#swapS').hidden=true;return}
   if(t.dataset.swapok||t.dataset.swapno){const k=t.dataset.swapok||t.dataset.swapno,w=S.swaps[k];if(!w||w.to!==me)return;api.set('swaps',k,{...w,st:t.dataset.swapok?'ok':'no'});if(t.dataset.swapok)pop(0,'תודה שעזרת! המטלה עכשיו בתור שלך');return}
@@ -1072,21 +994,17 @@ document.addEventListener('click',e=>{
   if(t.dataset.off){const ch=champion();if(!S.members[me]||!ch||ch.id!==me)return;api.set('profiles',me,{...(S.profiles[me]||{}),off:{m:ch.mk,from:today()}});celebrate();return}
   if(t.dataset.delm){const k='m'+t.dataset.delm;if(delArm!==k){delArm=k;render();return}delArm='';api.del('members',t.dataset.delm);return}
   if(t.dataset.delc){const k='c'+t.dataset.delc;if(delArm!==k){delArm=k;render();return}delArm='';api.del('chores',t.dataset.delc);return}
-  if(t.dataset.delp){const l=prizes().filter((_,i)=>i!==+t.dataset.delp);api.set('config','prizes',{...(S.config.prizes||{}),list:l});return}
   if(t.id==='addM'){const n=$('#newM').value.trim();if(!n)return;const ms=members();const pal=['#ff3d6b','#3b82f6','#9b5cf6','#22a06b','#f59e0b','#0ea5b7','#f97316'];api.set('members',uid(),{name:n,color:pal[ms.length%pal.length],o:ms.length?Math.max(...ms.map(m=>m.o|0))+1:0});$('#newM').value='';return}
-  if(t.id==='addC'){const n=$('#newC').value.trim();if(!n)return;const cs=chores();api.set('chores',uid(),{name:n,freq:+$('#newCF').value||1,pts:Math.max(1,+$('#newCP').value||5),at:Date.now(),photo:false,hint:'',o:cs.length?Math.max(...cs.map(c=>c.o|0))+1:0});$('#newC').value='';return}
-  if(t.id==='addP'){const n=$('#newP').value.trim();if(!n)return;api.set('config','prizes',{...(S.config.prizes||{}),list:[...prizes(),{name:n,pts:Math.max(1,+$('#newPP').value||100)}].sort((a,b)=>a.pts-b.pts)});$('#newP').value='';return}
+  if(t.id==='addC'){const n=$('#newC').value.trim();if(!n)return;const cs=chores();api.set('chores',uid(),{name:n,freq:+$('#newCF').value||1,pts:5,...($('#newCP').value===''?{}:{nis:Math.max(0,Math.round((+$('#newCP').value||0)*10)/10)}),at:Date.now(),photo:false,hint:'',o:cs.length?Math.max(...cs.map(c=>c.o|0))+1:0});$('#newC').value=$('#newCP').value='';return}
 });
 document.addEventListener('change',e=>{
   const el=e.target;
   if(el.dataset.md!==undefined){const m=S.members[el.dataset.id];if(!m)return;const all=Array.isArray(m.days)&&m.days.length?m.days:[0,1,2,3,4,5,6];let d=el.checked?[...new Set([...all,+el.dataset.md])]:all.filter(x=>x!==+el.dataset.md);if(!d.length){el.checked=true;return}d.sort();api.set('members',el.dataset.id,{...m,days:d.length===7?[]:d});return}
-  if(el.dataset.mboost!==undefined){const m=S.members[el.dataset.id];if(!m)return;api.set('members',el.dataset.id,{...m,boost:+el.value||1});return}
   if(el.dataset.mntf!==undefined){const m=S.members[el.dataset.id];if(!m)return;api.set('members',el.dataset.id,{...m,ntf:el.value});return}
   if(el.dataset.mmax!==undefined){const m=S.members[el.dataset.id];if(!m)return;api.set('members',el.dataset.id,{...m,max:+el.value||0});return}
   if(el.dataset.mc){api.set('config','money',{...mCfg(),[el.dataset.mc]:Math.max(0,Math.round(+el.value||0))});return}
   if(el.dataset.mf){const m=S.members[el.dataset.id];if(!m)return;const v=el.value.trim();if(!v)return;api.set('members',el.dataset.id,{...m,[el.dataset.mf]:v});return}
-  if(el.dataset.cf){const c=S.chores[el.dataset.id];if(!c)return;const f=el.dataset.cf;let v=f==='photo'?el.checked:f==='nis'?Math.max(0,Math.round((+el.value||0)*10)/10):f==='freq'||f==='pts'?Math.max(1,+el.value||1):el.value.trim();if(f==='name'&&!v)return;api.set('chores',el.dataset.id,{...c,[f]:v});return}
-  if(el.dataset.pf){const l=prizes().map(p=>({...p}));const i=+el.dataset.i;if(!l[i])return;l[i][el.dataset.pf]=el.dataset.pf==='pts'?Math.max(1,+el.value||1):el.value.trim();api.set('config','prizes',{...(S.config.prizes||{}),list:l});return}
+  if(el.dataset.cf){const c=S.chores[el.dataset.id];if(!c)return;const f=el.dataset.cf;let v=f==='photo'?el.checked:f==='nis'?Math.max(0,Math.round((+el.value||0)*10)/10):f==='freq'?Math.max(1,+el.value||1):el.value.trim();if(f==='name'&&!v)return;api.set('chores',el.dataset.id,{...c,[f]:v});return}
 });
 /* a refresh that waited for typing to end must not run between pressing and releasing a button, or the click is lost */
 document.addEventListener('pointerdown',()=>{ptrDown=true},true);
@@ -1096,7 +1014,7 @@ document.addEventListener('focusout',()=>{setTimeout(()=>{if(pendingRender&&!ptr
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 
 /* Enter in an "add" box adds, like pressing its button */
-document.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.isComposing)return;const m={newM:'addM',newC:'addC',newCP:'addC',newP:'addP',newPP:'addP'}[e.target.id];if(!m)return;e.preventDefault();const b=document.getElementById(m);b&&b.click();const i=document.getElementById(e.target.id==='newCP'?'newC':e.target.id==='newPP'?'newP':e.target.id);i&&i.focus()});
+document.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.isComposing)return;const m={newM:'addM',newC:'addC',newCP:'addC'}[e.target.id];if(!m)return;e.preventDefault();const b=document.getElementById(m);b&&b.click();const i=document.getElementById(e.target.id==='newCP'?'newC':e.target.id);i&&i.focus()});
 
 /* first open in the browser: ask to add the app to the home screen */
 function showWelcome(){
