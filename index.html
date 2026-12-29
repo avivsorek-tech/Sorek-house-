@@ -59,7 +59,16 @@ nav{position:fixed;bottom:12px;inset-inline:12px;max-width:520px;margin-inline:a
 nav button[hidden]{display:none}
 nav button{border:0;background:transparent;display:grid;justify-items:center;gap:2px;padding:8px 4px;min-height:56px;font-size:13px;font-weight:700;color:var(--mute);border-radius:20px}
 nav button svg{width:24px;height:24px}
-nav button[aria-selected=true]{background:linear-gradient(135deg,var(--acc),#ff8a3d);color:#fff;box-shadow:0 0 18px rgba(255,79,216,.45)}
+nav button[aria-selected=true]{color:#fff}
+/* the marker behind the chosen button: --i is its place, --n is how many buttons there are. It follows the finger during a swipe */
+#pill{position:absolute;top:8px;bottom:8px;inset-inline-start:8px;width:calc((100% - 16px - (var(--n,3) - 1)*6px)/var(--n,3));border-radius:20px;background:linear-gradient(135deg,var(--acc),#ff8a3d);box-shadow:0 0 18px rgba(255,79,216,.45);translate:calc(var(--i,0)*(-100% - 6px)) 0}
+nav button{position:relative}
+@media(prefers-reduced-motion:no-preference){#pill{transition:translate .36s cubic-bezier(.3,1.25,.45,1)}nav button{transition:color .2s}}
+/* sideways moves belong to the swipe between screens, up and down stay with the browser. When zoomed in, everything stays with the browser */
+html:not(.zoomed) :is(body,body *){touch-action:pan-y pinch-zoom}
+/* a neighbour screen, drawn and laid out ahead of time, waiting out of sight for the finger */
+.peek{position:fixed;inset:0;clip-path:inset(0 -60px);pointer-events:none;visibility:hidden}
+.peek.on{visibility:visible}.peek.on.still .toprow{visibility:hidden}
 .note{background:var(--soft);border:1px solid var(--line);border-radius:18px;padding:12px 16px;margin-top:14px;font-size:15px}
 main{padding-top:6px}
 h2{font-size:23px;font-weight:800;margin:26px 0 12px;line-height:1.25}
@@ -225,6 +234,7 @@ input.n{width:80px}
   <div class="hero" id="hero"></div>
 </div></header>
 <nav role="tablist" aria-label="מסכים">
+  <i id="pill" aria-hidden="true"></i>
   <button role="tab" data-tab="today" aria-selected="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3 3 10.5V21h6v-6h6v6h6V10.5z"/></svg>היום</button>
   <button role="tab" data-tab="board" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 20V11M12 20V5M18 20v-6"/></svg>טבלה</button>
   <button role="tab" data-tab="settings" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg>הגדרות</button>
@@ -343,7 +353,7 @@ const LEVELS=[[0,'מתחיל/ה'],[60,'עוזר/ת'],[150,'מסודר/ת'],[300,
 const FREQ=[[1,'כל יום'],[2,'כל יומיים'],[3,'כל 3 ימים'],[7,'פעם בשבוע']];
 
 let S={members:{},chores:{},done:{},config:{},profiles:{},thanks:{},swaps:{},pending:{}}, owner=false, parentOn=false;
-let ptrDown=false;
+let ptrDown=false, sliding=false;
 let camHash='', tab='today', me='', api=null, live=false, pendingRender=false, camChore=null, camFile=null, delArm='';
 try{me=localStorage.getItem('chores.me')||'';parentOn=localStorage.getItem('chores.parent')==='1'}catch(e){}
 /* settings are open to everyone until a parent code is set; after that only in parent mode */
@@ -515,7 +525,7 @@ function render(){
   memo={};
   const a=document.activeElement;
   /* never rebuild the screen while a finger or mouse is pressing a button, or that tap would be lost */
-  if(ptrDown){pendingRender=true;return}
+  if(ptrDown||sliding){pendingRender=true;return}
   /* while someone edits an existing item, wait; the "add" boxes are kept across a refresh instead (see below) */
   if(a&&a.closest&&a.closest('#main')&&/INPUT|SELECT/.test(a.tagName)&&!ADD_IDS.includes(a.id)){pendingRender=true;return}
   pendingRender=false;
@@ -528,6 +538,7 @@ function render(){
   $('#meName').textContent=m?m.name:'מי את/ה?';
   $('#meAv').textContent=m?ini(me):'?';
   $('#meAv').style.setProperty('--m',m?color(me):'#ffb020');
+  markTab(tab); forgetPeeks();
   const cs0=chores(), dn0=cs0.filter(c=>S.done[doneKey(c,period(c))]).length, fp=cs0.length?dn0/cs0.length:0, C=2*Math.PI*84;
   let h=`<div class="ring"><div class="wrapR"><svg viewBox="0 0 200 200"><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#38e8ff"/><stop offset="1" stop-color="#ff4fd8"/></linearGradient></defs><circle cx="100" cy="100" r="84" fill="none" stroke="var(--track)" stroke-width="18"/><circle cx="100" cy="100" r="84" fill="none" stroke="url(#rg)" stroke-width="18" stroke-linecap="round" stroke-dasharray="${(fp*C).toFixed(1)} ${C.toFixed(1)}" opacity="${fp?1:0}"/></svg><div class="in"><span class="big">${dn0}/${cs0.length}</span><span class="lab">היעד היומי</span></div></div><p>${fp===1?'הבית מסודר להיום!':'מטלות של כל הבית'}</p></div>`;
   if(m){
@@ -864,7 +875,7 @@ $('#pick').addEventListener('click',e=>{
 document.addEventListener('click',e=>{
   const t=e.target.closest('button'); if(!t)return;
   /* on iPhone a tapped button doesn't take focus, so the text box keeps it and the list would not refresh */
-  if(t.dataset.tab){tab=t.dataset.tab;delArm='';render();scrollTo({top:0});return}
+  if(t.dataset.tab){goTab(t.dataset.tab);return}
   if(t.dataset.copycode){copyText(fam,t);return}
   if(t.dataset.help){$('#help').hidden=false;return}
   if(t.dataset.who){openWho();return}
@@ -928,6 +939,117 @@ function copyText(txt,btn){
   const done=()=>{if(btn){const o=btn.textContent;btn.textContent='✓ הועתק';setTimeout(()=>{btn.textContent=o},1500)}pop(0,'הקוד הועתק')};
   const old=()=>{const ta=document.createElement('textarea');ta.value=txt;ta.setAttribute('readonly','');ta.style.cssText='position:fixed;opacity:0';document.body.append(ta);ta.select();ta.setSelectionRange(0,99);let ok=false;try{ok=document.execCommand('copy')}catch(_){}ta.remove();ok?done():prompt('העתיקו את הקוד:',txt)};
   if(navigator.clipboard?.writeText)navigator.clipboard.writeText(txt).then(done,old);else old();
+}
+
+/* ---------- swiping between the screens ----------
+   A sideways swipe moves to the next screen in the bottom bar, and the bar's marker moves with the finger.
+   The first screen is on the right. The neighbours are drawn ahead of time, so they come in with the finger with no wait.
+   The order comes from the bar itself, and a screen called "x" is drawn by the function xView, so a new screen needs nothing here. */
+const calm=matchMedia('(prefers-reduced-motion: reduce)');
+const tabList=()=>[...document.querySelectorAll('nav button:not([hidden])')].map(b=>b.dataset.tab);
+function markTab(t){
+  const l=tabList(), p=$('#pill');
+  p.style.setProperty('--n',l.length); p.style.setProperty('--i',Math.max(0,l.indexOf(t)));
+  document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===t)));
+}
+function goTab(t){tab=t;delArm='';render();scrollTo({top:0})}
+let peeks={}, peekT=0;
+function peek(t){
+  const view=window[t+'View']; if(!view)return null;
+  const el=document.createElement('div'), head=$('header').cloneNode(true), hero=head.querySelector('.hero'), main=document.createElement('main');
+  el.className='peek'; el.inert=true; el.setAttribute('aria-hidden','true');
+  hero.hidden=t!=='settings'; hero.innerHTML=hero.hidden?'':heroHTML;
+  main.className='wrap'; main.innerHTML=view();
+  el.append(head,$('#note').parentElement.cloneNode(true),main);
+  /* no second copy of an id on the page, except the ones drawings use inside themselves */
+  el.querySelectorAll('[id]').forEach(x=>{if(!x.closest('svg'))x.removeAttribute('id')});
+  $('#main').after(el);
+  return el;
+}
+/* the data changed: throw the ready screens away and draw them again, one at a time, once things are quiet */
+function forgetPeeks(){Object.values(peeks).forEach(e=>e?.remove());peeks={};clearTimeout(peekT);peekT=setTimeout(preparePeeks,150)}
+function preparePeeks(){
+  if(sliding||ptrDown){peekT=setTimeout(preparePeeks,150);return}
+  if(!splashGone||calm.matches||!matchMedia('(any-pointer:coarse)').matches)return;
+  const l=tabList(), i=l.indexOf(tab), t=[l[i+1],l[i-1]].find(t=>t&&!(t in peeks)); if(!t)return;
+  peeks[t]=peek(t); peekT=setTimeout(preparePeeks,30);
+}
+{
+  let id=null, x0=0, y0=0, dx=0, d=0, i=0, w=1, lock=false, side=0, next=null, movers=[], pts=[], mute=0, settle=null;
+  const pill=$('#pill'), X=x=>`translate3d(${x}px,0,0)`;
+  const show=s=>{
+    if(s===side)return;
+    next?.classList.remove('on'); side=s;
+    const t=tabList()[i+s]; next=t?(t in peeks?peeks[t]:peeks[t]=peek(t)):null;
+    if(next){next.classList.toggle('still',!movers.includes($('header .toprow')));next.classList.add('on')}
+  };
+  const put=()=>{
+    const a=Math.abs(dx); if(dx)show(Math.sign(dx));
+    /* past the last screen there is nothing to show, so it only gives a little, like a spring */
+    d=next?Math.max(-w,Math.min(w,dx)):Math.sign(dx)*w*.35*(1-1/(a*.6/w+1));
+    movers.forEach(m=>{m.style.transform=X(d)}); if(next)next.style.transform=X(d-side*w);
+    pill.style.transition='none'; pill.style.translate=`calc(${-(i+d/w)} * (100% + 6px)) 0`;
+    const near=tabList()[i+(next&&Math.abs(d)>w/2?side:0)];
+    document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===near)));
+  };
+  const clear=()=>{movers.forEach(m=>{m.style.transform=''});if(next){next.classList.remove('on');next.style.transform=''}pill.style.transition=pill.style.translate='';next=null;side=0;sliding=false};
+  /* put the real screen in place of the one that slid in. Its photos are already decoded, so they are kept and don't blink */
+  const land=t=>{
+    const pics=next?[...next.querySelectorAll('main img')]:[], was=ptrDown;
+    clear(); ptrDown=false; goTab(t); ptrDown=was;
+    document.querySelectorAll('#main img').forEach((m,k)=>{if(pics[k]&&pics[k].src===m.src)m.replaceWith(pics[k])});
+  };
+  const stay=()=>{clear();markTab(tab);if(pendingRender)render()};
+  /* from where the finger left it to its end, starting at the finger's speed */
+  const run=(to,v,t)=>{
+    const rem=Math.abs(to-d)||1, sp=Math.max(0,v*Math.sign(to-d)), ms=Math.max(180,Math.min(340,sp?rem/sp*3:340));
+    const ease=`cubic-bezier(.25,${Math.min(1,Math.max(.4,.25*sp*ms/rem)).toFixed(2)},.25,1)`, o={duration:ms,easing:ease,fill:'forwards'};
+    const A=movers.map(m=>m.animate([{transform:X(d)},{transform:X(to)}],o));
+    if(next)A.push(next.animate([{transform:X(d-side*w)},{transform:X(to-side*w)}],o));
+    pill.style.transition=`translate ${ms}ms ${ease}`; pill.style.translate=''; markTab(t);
+    const done=()=>{if(settle!==done)return;settle=null;clearTimeout(T);A.forEach(a=>a.cancel());to?land(t):stay()};
+    const T=setTimeout(done,ms+60); settle=done; A[0].onfinish=done;
+  };
+  const back=(v=0)=>{const was=lock;id=null;lock=false;if(!was)return;calm.matches?stay():run(0,v,tab)};
+  addEventListener('pointerdown',e=>{
+    if(id!==null){back();return} /* a second finger */
+    if(e.pointerType==='mouse'||!e.isPrimary)return;
+    const mid=!!settle; if(mid)settle();
+    const el=e.target;
+    if(!splashGone||document.documentElement.classList.contains('zoomed')||el.closest?.('nav,.overlay')||(el===document.activeElement&&/INPUT|SELECT/.test(el.tagName)))return;
+    id=e.pointerId; x0=e.clientX; y0=e.clientY; dx=d=0; i=tabList().indexOf(tab); pts=[[e.timeStamp,x0]];
+    if(mid)try{$('#main').setPointerCapture(id)}catch(_){}
+  });
+  addEventListener('pointermove',e=>{
+    if(e.pointerId!==id)return;
+    const x=e.clientX-x0, y=e.clientY-y0;
+    if(!lock){
+      if(Math.hypot(x,y)<7)return;
+      if(Math.abs(x)<Math.abs(y)*1.1){id=null;return}
+      lock=sliding=true; x0=e.clientX; w=innerWidth; side=0;
+      if(document.activeElement?.closest?.('#main'))document.activeElement.blur();
+      /* at the top of the page the title stays still and only the screen under it moves */
+      movers=[scrollY>1&&$('header .toprow'),!$('#hero').hidden&&$('#hero'),$('#note').parentElement,$('#main')].filter(Boolean);
+      try{$('#main').setPointerCapture(id)}catch(_){}
+    }
+    dx=e.clientX-x0; pts.push([e.timeStamp,e.clientX]); while(pts.length>2&&e.timeStamp-pts[0][0]>80)pts.shift();
+    if(!calm.matches)put();
+  });
+  addEventListener('pointerup',e=>{
+    if(e.pointerId!==id)return;
+    if(!lock){id=null;return}
+    mute=Date.now()+350;
+    const s=Math.sign(dx), t=tabList()[i+s], v=(e.clientX-pts[0][1])/Math.max(1,e.timeStamp-pts[0][0]);
+    if(!t||!(Math.abs(dx)>w*.3&&v*s>-.1||Math.abs(dx)>16&&v*s>.3))return back(v);
+    id=null; lock=false;
+    calm.matches||!next?land(t):run(s*w,v,t);
+  });
+  addEventListener('pointercancel',e=>{if(e.pointerId===id)back()});
+  /* once a swipe is ours the browser must not treat it as a scroll of its own, or it may swallow the next tap */
+  addEventListener('touchmove',e=>{if(lock&&e.cancelable)e.preventDefault()},{passive:false});
+  /* the end of a swipe is not a tap on what was under the finger */
+  addEventListener('click',e=>{if(Date.now()<mute&&e.target.closest?.('header,#main')){e.preventDefault();e.stopPropagation()}},true);
+  window.visualViewport?.addEventListener('resize',()=>document.documentElement.classList.toggle('zoomed',visualViewport.scale>1.02));
 }
 
 /* an X button on every popup */
