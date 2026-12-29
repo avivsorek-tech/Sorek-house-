@@ -6,6 +6,9 @@
    - Everyone else: someone finished a chore.
    - A swap request to the person it was sent to.
    - 17:00, and again at 20:00 if still not done: "your turn today".
+     Not sent when the chore is done, or when its photo is waiting for a parent's approval.
+   Only the family's fixed home (HOME_FAMILY) is notified: phones are still registered in the home they
+   used before it, where nothing is marked as done any more, so its reminders were always wrong.
    Each member's notification rule (all days / weekend only / off) is set in the app's settings. */
 import fs from 'node:fs';
 import crypto from 'node:crypto';
@@ -19,6 +22,7 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.join(here, '..');
 const DRY = process.argv.includes('--dry');
 const REMINDERS = [17, 20];          // hours, Israel time
+const REMINDER_TTL = 1800;           // seconds: a phone that was off doesn't get an old reminder for a chore done since
 const RECENT = 3 * 3600e3;           // ignore events older than this (e.g. after a long outage)
 const WEEKEND = [5, 6];              // Friday, Saturday
 const COLLS = ['members', 'chores', 'done', 'config', 'profiles', 'thanks', 'swaps', 'pending', 'subs'];
@@ -80,9 +84,9 @@ async function family(ref) {
   const chore = id => S.chores[id]?.name || 'מטלה';
   const allowed = id => { const r = member(id).ntf || 'all'; return r === 'all' || (r === 'weekend' && WEEKEND.includes(dow)); };
   const subs = Object.entries(S.subs);
-  const out = [];   // {key, subs:[[id,sub]], msg}
+  const out = [];   // {key, targets:[[id,sub]], msg, ttl}
   /* every event is marked as handled even when nobody gets it (e.g. weekend-only on a weekday), so it isn't sent later */
-  const queue = (key, targets, msg) => { if (!sent.has(key)) out.push({ key, targets, msg }); };
+  const queue = (key, targets, msg, ttl) => { if (!sent.has(key)) out.push({ key, targets, msg, ttl }); };
   const toMember = id => allowed(id) ? subs.filter(([, s]) => s.m === id) : [];
   const toParents = () => subs.filter(([, s]) => s.parent && allowed(s.m));
   const toAllBut = id => subs.filter(([, s]) => s.m !== id && S.members[s.m] && allowed(s.m));
@@ -115,19 +119,20 @@ async function family(ref) {
     try {
       for (const c of L.chores()) {
         const who = L.turnOf(c);
-        if (!who || S.done[L.doneKey(c, L.period(c))]) continue;
+        const k = L.doneKey(c, L.period(c)), photo = S.pending[k];
+        if (!who || S.done[k] || (photo && !photo.no)) continue;
         const key = `r_${ymd}_${slot}_${c.id}`;
-        queue(key, toMember(who), { title: slot >= 20 ? '⏰ עוד לא מאוחר' : '🧹 התור שלך היום', body: slot >= 20 ? `"${c.name}" עדיין מחכה לך` : `היום התור שלך: "${c.name}"`, tag: 'r' + c.id });
+        queue(key, toMember(who), { title: slot >= 20 ? '⏰ עוד לא מאוחר' : '🧹 התור שלך היום', body: slot >= 20 ? `"${c.name}" עדיין מחכה לך` : `היום התור שלך: "${c.name}"`, tag: 'r' + c.id }, REMINDER_TTL);
       }
     } finally { close(); }
   }
 
-  for (const { key, targets, msg } of out) {
+  for (const { key, targets, msg, ttl = 6 * 3600 } of out) {
     if (DRY) { console.log(ref.id, key, targets.map(([, s]) => s.m), msg); continue; }
     for (const [sid, s] of targets) {
       /* the log is public: name the phone only by the first letters of its member's random id */
       const who = String(s.m || '').slice(-4);
-      try { const r = await webpush.sendNotification(s.sub, JSON.stringify(msg), { TTL: 6 * 3600, urgency: 'high' }); if (process.env.SEND_TEST) console.log(`  phone of …${who}: accepted (${r.statusCode})`); }
+      try { const r = await webpush.sendNotification(s.sub, JSON.stringify(msg), { TTL: ttl, urgency: 'high' }); if (process.env.SEND_TEST) console.log(`  phone of …${who}: accepted (${r.statusCode})`); }
       catch (e) {
         if (process.env.SEND_TEST) console.log(`  phone of …${who}: refused (${e.statusCode || e.message})`);
         if (e.statusCode === 404 || e.statusCode === 410) await ref.collection('subs').doc(sid).delete();
@@ -142,7 +147,7 @@ async function family(ref) {
 }
 
 let fams;
-try { fams = await db.collection('families').listDocuments(); }
+try { fams = HOME ? [db.collection('families').doc(HOME)] : await db.collection('families').listDocuments(); await fams[0]?.collection('members').limit(1).get(); }
 catch (e) { console.error('Could not reach Firebase with FIREBASE_SERVICE_ACCOUNT:', e.code || e.message); process.exit(1); }
 console.log(`Firebase: OK (${fams.length} home${fams.length === 1 ? '' : 's'})`);
 for (const f of fams) {
