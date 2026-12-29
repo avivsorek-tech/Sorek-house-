@@ -205,10 +205,16 @@ input.n{width:80px}
 .wal{display:grid;gap:4px;padding:20px;border-radius:26px;background:linear-gradient(135deg,#0c5a3c,#0f8f6a);border:1px solid #1fae84;margin-top:14px}
 .wal .k{font-size:16px;font-weight:700;color:#d6ffee}.wal .big{font-size:52px;font-weight:800;line-height:1.1}.wal p{margin:4px 0 0;font-size:16px;color:#e6fff6}
 .wal.house{background:linear-gradient(135deg,#3a2470,#1c4a8f);border-color:#5a4bb8}.wal.house .k,.wal.house p{color:#e4e0ff}
+.goal{display:grid;gap:7px;width:100%;margin-top:10px;padding:8px 0 4px;min-height:44px;border:0;background:none;color:#e6fff6;text-align:start;font-size:15px;font-weight:700}
+.goal .bar{height:6px;background:rgba(0,0,0,.35)}.goal .bar i{background:var(--gold);box-shadow:none}
+.fold{margin-top:12px;background:linear-gradient(160deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:22px;padding:0 18px}
+.fold summary{min-height:52px;display:flex;align-items:center;justify-content:space-between;font-weight:700;font-size:17px;cursor:pointer;list-style:none}.fold summary::-webkit-details-marker{display:none}
+.fold summary::after{content:"⌄";font-size:22px;line-height:1;color:var(--mute)}.fold[open] summary::after{transform:rotate(180deg)}
+.fold h3{font-size:16px;margin:10px 0 0}.fold p{font-size:16px;margin:4px 0 12px}
 .wal .acts{display:grid;gap:8px;margin-top:14px}.wal .acts button{min-height:52px;border-radius:16px;border:0;font-weight:800;font-size:18px;background:#fff;color:#0a3d2a;padding:8px 14px}
 .wal.house .acts button{color:#2a1c66}.wal .acts button.alt{background:rgba(0,0,0,.28);color:#fff;border:1px solid rgba(255,255,255,.55)}
 .up{color:var(--lime);font-weight:800}.down{color:#ff8f8f;font-weight:800}.same{color:var(--mute);font-weight:800}
-.tiers{list-style:none;margin:0}.tiers li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:11px 10px;margin-inline:-10px;border-bottom:1px solid var(--line);font-size:16px}.tiers li:last-child{border:0}
+.tiers{list-style:none;margin:0 0 12px;padding:0 10px}.tiers li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:11px 10px;margin-inline:-10px;border-bottom:1px solid var(--line);font-size:16px}.tiers li:last-child{border:0}
 .tiers li.now{border:2px solid var(--gold);border-radius:14px;background:rgba(255,210,63,.09)}.tiers .nowT{color:var(--gold);font-size:14px;font-weight:700;grid-column:1/-1}
 .mrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);font-size:16px}.mrow:last-child{border:0}.mrow .small{display:block}
 .payTop{display:block;width:100%;text-align:start;border:1px solid #1fae84;border-radius:18px;background:rgba(31,174,132,.16);color:var(--ink);padding:11px 14px;min-height:48px;margin:0 0 14px;font-size:16px;font-weight:700}
@@ -268,6 +274,14 @@ input.amt[type=number]{width:100%;font-size:34px;font-weight:800;text-align:cent
     <div class="row" style="margin-top:10px"><button class="btn ghost" id="mnyHalf" type="button">חצי</button><button class="btn ghost" id="mnyAll" type="button">הכל</button></div>
     <div class="verdict" id="mnyV" hidden></div>
     <div class="row" style="margin-top:14px"><button class="btn" id="mnyGo" type="button">אישור</button><button class="btn ghost" id="mnyX" type="button">ביטול</button></div>
+  </div>
+</div>
+<div class="overlay" id="goalS" hidden role="dialog" aria-modal="true" aria-labelledby="goalT">
+  <div class="sheet">
+    <h3 id="goalT">למה חוסכים?</h3>
+    <input type="text" id="goalN" maxlength="30" placeholder="למשל: משחק" aria-label="שם המטרה" style="width:100%;margin-top:10px">
+    <label class="row" style="margin-top:10px">כמה זה עולה? <input type="number" class="n" id="goalA" inputmode="numeric" min="1" style="width:110px" aria-label="מחיר בשקלים"> ₪</label>
+    <div class="row" style="margin-top:14px"><button class="btn" id="goalOk" type="button">שמירה</button><button class="btn ghost" id="goalDel" type="button">מחיקת המטרה</button></div>
   </div>
 </div>
 <div class="overlay" id="who" hidden>
@@ -499,6 +513,7 @@ function prizes(){const l=S.config.prizes?.list;return Array.isArray(l)?l:[]}
    A finished chore keeps its price (m) and money week (w), so changing a price never changes money already earned.
    The rest lives in the "config" collection, which the published database rules already allow:
      mny_<id>   a move: t = in (wallet to house) | back (house to wallet) | out (wallet to cash, paid = when a parent handed it over)
+     sav_<member> what this person is saving for: n = name, a = price
      mwk_<week> the final result of a week, written once: the house's rate, how many chores each person did, and the first-place bonus */
 const TIERS=[[90,10],[70,5],[50,0],[0,-10]];
 /* an investor's own work counts on top of the house: each chore they did that week adds 2%, for up to 5 chores */
@@ -753,35 +768,44 @@ function boardView(){
 }
 function moneyLine(){const w=wallet(me),wk=earnedWk(wkF(today()))[me]||0;
   return `<button class="payTop" data-tab="money">💰 ${payOpen()&&w>0?`יש לך ${nis(w)}. למשוך או להשקיע?`:`בארנק שלך ${nis(w)} · השבוע הרווחת ${nis(wk)}`}</button>`}
+/* a thin line, only for someone who chose something to save for */
+function goalLine(have){const g=S.config['sav_'+me];if(!g)return '';const left=g.a-have;
+  return `<button class="goal" data-goal="1" aria-label="שינוי המטרה"><span>🎯 ${esc(g.n)} · ${left>0?'עוד '+nis(left):'הגעת למטרה! 🎉'}</span><span class="bar"><i style="width:${Math.max(0,Math.min(100,Math.round(have/g.a*100)))}%"></i></span></button>`}
+/* the money screen stays short: explanations and history are folded, and remember whether they were open */
+const folds={};
+document.addEventListener('toggle',e=>{const k=e.target.dataset?.fold;if(k)folds[k]=e.target.open},true);
+const fold=(k,t,html)=>`<details class="fold" data-fold="${k}"${folds[k]?' open':''}><summary>${t}</summary>${html}</details>`;
 /* the money screen: my wallet, my investment in the house, this week's earnings */
 function moneyView(){
   const open=payOpen(), ws=wkF(today()), {bonus,cap}=mCfg(), h=house(ws), e=earnedWk(ws);
   const dm=d=>pd(d).toLocaleDateString('he-IL',{day:'numeric',month:'numeric'});
-  let mine='';
+  let mine='', log=[];
   if(mem(me)){
     const w=wallet(me), iv=invested(me), lk=locked(me), room=Math.max(0,cap*100-iv.v), last=wkRes(addD(ws,-7)), won=last?.win?.[me];
     const n=workWk(ws)[me]||0, g=grow(iv.v,myRate(h.rate,n),cap);
     mine=`<div class="wal"><span class="k">הארנק שלי</span><span class="big">${w<0?sNis(w):nis(w)}</span><p>${open?'בשבוע שעבר הרווחת '+nis(earnedWk(addD(ws,-7))[me]||0):'השבוע הרווחת '+nis(e[me]||0)}</p>
-      ${won?`<p>🏆 מקום ראשון בשבוע שעבר: בונוס ${sNis(won)}</p>`:''}
+      ${goalLine(w+iv.v)}${won?`<p>🏆 מקום ראשון בשבוע שעבר: בונוס ${sNis(won)}</p>`:''}
       ${open&&w>0?`<div class="acts">${room>0?'<button data-mny="in">🏠 להשקיע בבית</button>':''}<button class="alt" data-mny="out">💵 למשוך כסף</button></div>`:open?'<p>כשיהיה כסף בארנק, אפשר יהיה למשוך או להשקיע אותו.</p>':'<p>ביום שישי ושבת בוחרים: למשוך הכל, למשוך חלק, או להשקיע בבית.</p>'}</div>
-    <div class="wal house"><span class="k">הכסף שלי בבית</span><span class="big">${nis(iv.v)}</span>
-      ${iv.v?`<p>${h.exp?`הבית עשה ${h.pct}% מהמטלות: <b>${h.rate?sNis(grow(iv.v,h.rate,cap)):'בלי שינוי'}</b>`:'השבוע רק התחיל.'}</p>
-      <p>את/ה עשית ${n===1?'מטלה אחת':n+' מטלות'}: <b>${n?sNis(grow(iv.v,myRate(0,n),cap)):'עוד לא הוסיף כסף'}</b></p>
-      <p>${h.exp||n?`אם זה יישאר ככה, ביום שישי: <b>${g?sNis(g):'בלי שינוי'}</b>`:''}${n<WORKN?`${h.exp||n?'<br>':''}💪 כל מטלה שתעשה/י מוסיפה עוד ${sNis(grow(iv.v,WORKP,cap))}`:''}</p>`:'<p>כסף שמשקיעים בבית גדל כשכולם עושים את המטלות, וקטן כשלא.</p>'}
-      ${iv.v&&(lk||!open)?`<p><b>🔒 ${open&&lk<iv.v?nis(lk)+' נעולים':'נעול'} עד ${unlockDay()}</b></p>`:''}${open&&iv.v>lk?'<div class="acts"><button class="alt" data-mny="back">להחזיר לארנק</button></div>':''}</div>
-    ${iv.log.length?`<h2>איך הכסף שלי זז</h2><div class="board">${iv.log.slice(-6).reverse().map(l=>`<div class="mrow"><span>הבית עשה ${l.pct}%, ואת/ה ${l.n===1?'מטלה אחת':l.n+' מטלות'}<span class="small">שבוע ${dm(l.w)} עד ${dm(addD(l.w,6))}</span></span><span class="${l.g>0?'up':l.g<0?'down':'same'}">${l.g>0?'▲ ':l.g<0?'▼ ':''}${l.g?sNis(l.g):'בלי שינוי'}</span></div>`).join('')}</div>`:''}`;
+    <div class="wal house"><span class="k">הכסף שלי בבית</span>${iv.v?`<span class="big">${nis(iv.v)}</span>
+      <p>${h.exp||n?`עד יום שישי: <b>${g?sNis(g):'בלי שינוי'}</b><br><span style="font-size:14px">הבית ${h.rate?sNis(grow(iv.v,h.rate,cap)):nis(0)} · המטלות שלך ${n?sNis(grow(iv.v,myRate(0,n),cap)):nis(0)}</span>`:'השבוע רק התחיל. כל מטלה תגדיל אותו.'}</p>
+      ${lk||!open?`<p><b>🔒 ${open&&lk<iv.v?nis(lk)+' נעולים':'נעול'} עד ${unlockDay()}</b></p>`:''}${open&&iv.v>lk?'<div class="acts"><button class="alt" data-mny="back">להחזיר לארנק</button></div>':''}`:'<p>כסף שמשקיעים כאן גדל כשעושים מטלות, וקטן כשלא.</p>'}</div>`;
+    log=iv.log;
   }else mine='<div class="lead"><h2>מי את/ה?</h2><p>בוחרים שם כדי לראות את הארנק.</p></div><button class="do main" data-who="1">בחירת השם שלי</button>';
   const due=moves().filter(x=>x.t==='out'&&!x.paid&&mem(x.by));
   const pay=owner&&due.length?`<h2>כסף לתת (${due.length})</h2><div class="board">${due.map(x=>`<div class="mrow"><span><b>${esc(mem(x.by).name)}</b> · ${nis(x.a)}</span><button class="btn" data-paid="${esc(x.id)}">נתתי</button></div>`).join('')}</div>`:'';
   const tn=['90% ומעלה','70% עד 89%','50% עד 69%','פחות מ-50%'];
-  const tiers=`<h2>מה קורה לכסף בבית?</h2><p class="small" style="font-size:16px;margin:-6px 0 10px">ביום שישי בודקים כמה מהמטלות הבית עשה בשבוע. זה מה שקורה לכל 10 ₪:</p><ul class="board tiers">${TIERS.map(([m,rt],i)=>`<li class="${h.exp&&rt===h.rate?'now':''}"><span>${tn[i]}</span><span class="${rt>0?'up':rt<0?'down':'same'}">${rt?(rt>0?'▲ ':'▼ ')+sNis(rt*10):'בלי שינוי'}</span>${h.exp&&rt===h.rate?`<span class="nowT">כאן הבית עכשיו: ${h.done} מתוך ${h.exp} מטלות</span>`:''}</li>`).join('')}</ul><p style="margin:12px 0 4px">💪 <b>וגם העבודה שלך נחשבת:</b> כל מטלה שעשית באותו שבוע מוסיפה עוד ${sNis(WORKP*10)} על כל 10 ₪, עד ${WORKN} מטלות.</p><p class="small">הכסף גדל או קטן לפי ${cap} ₪ הראשונים של כל אחד.</p>`;
+  const rules=fold('rules','❓ איך הכסף בבית גדל?',`<p>ביום שישי בודקים כמה מהמטלות הבית עשה בשבוע. לכל 10 ₪:</p><ul class="tiers">${TIERS.map(([m,rt],i)=>`<li class="${h.exp&&rt===h.rate?'now':''}"><span>${tn[i]}</span><span class="${rt>0?'up':rt<0?'down':'same'}">${rt?(rt>0?'▲ ':'▼ ')+sNis(rt*10):'בלי שינוי'}</span>${h.exp&&rt===h.rate?`<span class="nowT">כאן הבית עכשיו: ${h.done} מתוך ${h.exp} מטלות</span>`:''}</li>`).join('')}</ul>
+    <p>💪 כל מטלה שלך באותו שבוע מוסיפה עוד ${sNis(WORKP*10)}, עד ${WORKN} מטלות.</p><p>🔒 כסף שהשקעת נעול עד יום שישי הבא. אפשר להשקיע עד ${cap} ₪.</p>${bonus?`<p>🏆 מי שמרוויח הכי הרבה עד יום חמישי מקבל בונוס של ${bonus} ₪. בתיקו מתחלקים.</p>`:''}`);
   /* on Friday and Saturday the week that just ended is the interesting one */
   const le=open?earnedWk(addD(ws,-7)):e, win=open?wkRes(addD(ws,-7))?.win||{}:null;
   const rk=members().map(m=>({...m,e:le[m.id]||0})).sort((a,b)=>b.e-a.e), top=rk[0]?.e||0;
-  const wk=`<h2>${open?'מי הרוויח בשבוע שעבר?':'מי הרוויח השבוע?'}</h2><div class="board">${rk.map((m,i)=>`<div class="rank w${m.id===me?' me':''}" style="--m:${esc(m.color)}"><span class="n">${i+1}</span><span class="av">${esc(ini(m.id))}</span><div><strong>${esc(m.name)}</strong>${win?(win[m.id]?`<br><span class="bonusT">🏆 בונוס ${sNis(win[m.id])}</span>`:''):top&&m.e===top&&bonus?`<br><span class="bonusT">🏆 בדרך לבונוס</span>`:''}</div><b>${nis(m.e)}</b></div>`).join('')}</div>${bonus?`<p class="small">מי שמרוויח הכי הרבה עד יום חמישי מקבל בונוס של ${bonus} ₪. בתיקו מתחלקים בבונוס.</p>`:''}`;
+  const wk=`<h2>${open?'מי הרוויח בשבוע שעבר?':'מי הרוויח השבוע?'}</h2><div class="board">${rk.map((m,i)=>`<div class="rank w${m.id===me?' me':''}" style="--m:${esc(m.color)}"><span class="n">${i+1}</span><span class="av">${esc(ini(m.id))}</span><div><strong>${esc(m.name)}</strong>${win?(win[m.id]?`<br><span class="bonusT">🏆 בונוס ${sNis(win[m.id])}</span>`:''):top&&m.e===top&&bonus?`<br><span class="bonusT">🏆 בדרך לבונוס</span>`:''}</div><b>${nis(m.e)}</b></div>`).join('')}</div>`;
   const mv=me?moves(me).slice(-6).reverse():[], mt={in:'השקעה בבית',back:'חזר מהבית לארנק',out:'משיכה'};
-  const hist=mv.length?`<h2>הפעולות שלי</h2><div class="board">${mv.map(x=>`<div class="mrow"><span>${mt[x.t]} · ${nis(x.a)}<span class="small">${dm(ds(new Date(x.at)))}${x.t==='out'?x.paid?' · קיבלת את הכסף':' · מחכה לקבל מההורים':''}</span></span>${x.t==='out'&&!x.paid?`<button class="lnk" data-unout="${esc(x.id)}">ביטול</button>`:''}</div>`).join('')}</div>`:'';
-  return `<div class="grid2"><section>${pay}${mine}${tiers}</section><aside>${wk}${hist}</aside></div>`;
+  const logH=log.slice(-6).reverse().map(l=>`<div class="mrow"><span>הבית עשה ${l.pct}%, ואת/ה ${l.n===1?'מטלה אחת':l.n+' מטלות'}<span class="small">שבוע ${dm(l.w)} עד ${dm(addD(l.w,6))}</span></span><span class="${l.g>0?'up':l.g<0?'down':'same'}">${l.g>0?'▲ ':l.g<0?'▼ ':''}${l.g?sNis(l.g):'בלי שינוי'}</span></div>`).join('');
+  const mvH=mv.map(x=>`<div class="mrow"><span>${mt[x.t]} · ${nis(x.a)}<span class="small">${dm(ds(new Date(x.at)))}${x.t==='out'?x.paid?' · קיבלת את הכסף':' · מחכה לקבל מההורים':''}</span></span>${x.t==='out'&&!x.paid?`<button class="lnk" data-unout="${esc(x.id)}">ביטול</button>`:''}</div>`).join('');
+  const hist=logH||mvH?fold('hist','📜 מה קרה לכסף שלי',(logH?'<h3>בבית</h3>'+logH:'')+(mvH?'<h3>משיכות והשקעות</h3>'+mvH:'')):'';
+  const addGoal=mem(me)&&!S.config['sav_'+me]?'<button class="lnk" data-goal="1">🎯 לחסוך למשהו</button>':'';
+  return `<div class="grid2"><section>${pay}${mine}</section><aside>${wk}${rules}${hist}${addGoal}</aside></div>`;
 }
 function settingsView(){
   const ms=members(), cs=chores(), pr=prizes();
@@ -863,6 +887,8 @@ function drawMny(){
   if(mnyK!=='in'){v.textContent=mnyK==='out'?`תקבל/י ${nis(a)} מההורים, ויישארו בארנק ${nis(wallet(me)-a)}.`:`יחזרו לארנק ${nis(a)}, ויישארו בבית ${nis(invested(me).v-a)}.`;return}
   const c=mCfg().cap;v.innerHTML=`מה יכול לקרות ל-${nis(a)} עד ${unlockDay()}:<br><span class="up">▲ ${nis(a+grow(a,myRate(TIERS[0][1],WORKN),c))}</span> אם הבית עושה כמעט הכל, ואת/ה עושה ${WORKN} מטלות<br><span class="down">▼ ${nis(a+grow(a,TIERS[3][1],c))}</span> אם הבית עושה פחות מחצי, ואת/ה לא עושה כלום`;
 }
+$('#goalOk').addEventListener('click',()=>{const n=$('#goalN').value.trim(),a=Math.round((parseFloat($('#goalA').value)||0)*100);if(!n){$('#goalN').focus();return}if(a<=0){$('#goalA').focus();return}$('#goalS').hidden=true;api.set('config','sav_'+me,{n,a});render()});
+$('#goalDel').addEventListener('click',()=>{$('#goalS').hidden=true;api.del('config','sav_'+me);render()});
 $('#mnyIn').addEventListener('input',drawMny);
 $('#mnyAll').addEventListener('click',()=>{$('#mnyIn').value=mnyMax()/100;drawMny()});
 $('#mnyHalf').addEventListener('click',()=>{$('#mnyIn').value=r10(mnyMax()/2)/100;drawMny()});
@@ -1024,6 +1050,7 @@ document.addEventListener('click',e=>{
   if(t.dataset.copycode){copyText(fam,t);return}
   if(t.dataset.help){$('#help').hidden=false;return}
   if(t.dataset.who){openWho();return}
+  if(t.dataset.goal){const g=S.config['sav_'+me];$('#goalN').value=g?.n||'';$('#goalA').value=g?g.a/100:'';$('#goalDel').hidden=!g;$('#goalS').hidden=false;return}
   if(t.dataset.mny){openMny(t.dataset.mny);return}
   if(t.dataset.paid&&owner){const k=t.dataset.paid,x=S.config[k];if(!x)return;askThen(`נתת ל${mem(x.by)?.name||''} ${nis(x.a)}?`,()=>{api.set('config',k,{...x,paid:Date.now()});render()},'כן, נתתי','עוד לא');return}
   if(t.dataset.unout){const k=t.dataset.unout,x=S.config[k];if(!x||x.by!==me||x.paid)return;api.del('config',k);render();return}
