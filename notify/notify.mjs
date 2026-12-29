@@ -98,7 +98,7 @@ async function family(ref) {
   }
   for (const [k, x] of Object.entries(S.done)) {
     if (now - (x.at || 0) > RECENT) continue;
-    if (x.photo) queue(`a_${k}`, toMember(x.by), { title: '✅ התמונה אושרה!', body: `"${chore(x.c)}" · +${x.p | 0} נקודות`, tag: 'a' + k });
+    if (x.photo) queue(`a_${k}`, toMember(x.by), { title: '✅ התמונה אושרה!', body: `"${chore(x.c)}" · ${x.m ? `${x.m / 100} ₪` : `+${x.p | 0} נקודות`}`, tag: 'a' + k });
     queue(`d_${k}`, toAllBut(x.by), { title: '🎉 מטלה בוצעה', body: `${name(x.by)} סיים/ה את "${chore(x.c)}"`, tag: 'd' + k });
   }
   for (const [k, w] of Object.entries(S.swaps)) {
