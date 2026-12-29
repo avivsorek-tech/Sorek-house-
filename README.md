@@ -31,7 +31,8 @@
 
 ### 3. GitHub Pages
 **Settings → Pages → Build and deployment → Deploy from a branch → `main` / `(root)` → Save.**
-אחרי דקה האפליקציה זמינה בכתובת `https://avivsorek-tech.github.io/sorek-house-/`.
+אחרי דקה האפליקציה זמינה בכתובת `https://avivsorek-tech.github.io/Sorek-house-/` (עם S גדולה).
+**לא משנים את שם המאגר, גם לא אות אחת:** האייקונים וההתראות בטלפונים פותחים את הכתובת הזאת, ושינוי שם שובר אותם.
 
 ### 4. בטלפונים
 1. ההורה פותח את הכתובת, לוחץ **יצירת בית חדש**, מוסיף בני בית ומטלות בהגדרות.
